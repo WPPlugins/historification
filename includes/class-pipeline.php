@@ -284,6 +284,30 @@ class Historification_Pipeline {
 	 * @return array{remaining:int, working:int, done:int, errors:int, items:array}
 	 */
 	public function tick() {
+		// Only one tick may run at a time. Writing an article takes far longer than
+		// the gap between ticks, and a post looks unwritten until it finishes, so an
+		// overlapping tick would write it again and use up another article from the
+		// plan. The database releases this lock itself if the request dies.
+		global $wpdb;
+		$lock = 'hsf_tick_' . md5( DB_NAME . $wpdb->prefix );
+		$held = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 0)', $lock ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		if ( '0' === (string) $held ) {
+			return $this->progress();
+		}
+
+		try {
+			return $this->advance_queue();
+		} finally {
+			$wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		}
+	}
+
+	/**
+	 * One pass of the state machine. Call through tick(), which holds the lock.
+	 *
+	 * @return array Progress snapshot for the UI.
+	 */
+	private function advance_queue() {
 		$gen = historification()->generate;
 		$ids = $this->queued_ids();
 

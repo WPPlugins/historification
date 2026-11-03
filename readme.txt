@@ -4,7 +4,7 @@ Tags: ai, social media, video, youtube, instagram
 Requires at least: 6.2
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 2.4.47
+Stable tag: 2.4.48
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -80,6 +80,9 @@ To produce and deliver your content, the backend in turn uses OpenAI (text, imag
 5. Go to Historification > Articles, generate your first ideas and create your content.
 
 == Changelog ==
+
+= 2.4.48 =
+* Fixed: "Generate everything" could write the same article more than once, using up extra articles from your monthly plan.
 
 = 2.4.47 =
 * Setup and plan descriptions now say exactly what you see during setup.
