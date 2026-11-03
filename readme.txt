@@ -4,7 +4,7 @@ Tags: ai, social media, video, youtube, instagram
 Requires at least: 6.2
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 2.4.46
+Stable tag: 2.4.47
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -30,8 +30,8 @@ It is built for business owners and marketing teams who want consistent, distinc
 
 1. **Tell it about your business.** Setup reads your website, or a short description, and drafts your profile, voice and audience for you to edit.
 2. **Choose your look.** Compare three image styles and fine-tune your favourite, then pick a narrator.
-3. **See a real sample.** Review an article, images and a video made for your business before you choose a plan.
-4. **Publish on your schedule.** Generate a batch of ideas, review and edit what you like, and set how often it goes out.
+3. **Preview your style.** See real images made for your business before you choose a plan.
+4. **Create and publish.** Generate a batch of ideas, turn them into articles, carousels and videos, and set how often they go out.
 
 = You stay in control =
 
@@ -42,7 +42,7 @@ It is built for business owners and marketing teams who want consistent, distinc
 
 = Plans =
 
-* **Free:** see a sample, then up to 5 articles a month. No card needed.
+* **Free:** up to 5 articles a month. No card needed.
 * **Starter (£29/month):** one fully produced article a day.
 * **Pro (£79/month):** two fully produced articles a day, with the highest limits.
 
@@ -75,11 +75,14 @@ To produce and deliver your content, the backend in turn uses OpenAI (text, imag
 
 1. In your WordPress admin, go to Plugins > Add New, search for "Historification", then install and activate it.
 2. Open Historification in the admin menu and follow the setup, which takes a few minutes and creates your free account.
-3. Review your sample, then choose a plan. The Free plan needs no card.
+3. Preview your image style, then choose a plan. The Free plan needs no card.
 4. Connect YouTube, Instagram and Facebook under Historification > Settings > Networks.
 5. Go to Historification > Articles, generate your first ideas and create your content.
 
 == Changelog ==
+
+= 2.4.47 =
+* Setup and plan descriptions now say exactly what you see during setup.
 
 = 2.4.46 =
 * Clearer wording throughout the plugin and setup, written for businesses.

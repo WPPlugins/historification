@@ -196,7 +196,7 @@ final class Historification_Plugin {
 					'privacyUrl'   => 'https://historification.net/privacy',
 					'plans'        => array(
 						array( 'id' => 'free', 'name' => __( 'Free', 'historification' ), 'price' => __( '£0', 'historification' ), 'per' => '',
-							'blurb' => __( 'Try it out: design your style and see a sample. 5 articles a month.', 'historification' ) ),
+							'blurb' => __( 'Try it out: design your style, then create up to 5 articles a month.', 'historification' ) ),
 						array( 'id' => 'starter', 'name' => __( 'Starter', 'historification' ), 'price' => __( '£29', 'historification' ), 'per' => __( '/mo', 'historification' ),
 							'blurb' => __( 'One fully-produced article a day — article, carousel and narrated video, published for you.', 'historification' ) ),
 						array( 'id' => 'pro', 'name' => __( 'Pro', 'historification' ), 'price' => __( '£79', 'historification' ), 'per' => __( '/mo', 'historification' ),

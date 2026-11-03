@@ -179,7 +179,7 @@
 			'<p><button class="button button-primary button-hero" id="hsf-reg-go"></button></p>' +
 			'<div id="hsf-reg-err"></div>' +
 			faqPanel('Questions before you finish', [
-				['Is the Free plan really free?', 'Yes — no card needed. Design your style, see a sample, and publish up to 5 articles a month. Upgrade anytime.'],
+				['Is the Free plan really free?', 'Yes — no card needed. Design your style, then create up to 5 articles a month. Upgrade anytime.'],
 				['Why do you need my details?', 'So we can manage your account and support you properly. Our Privacy Policy explains how your details are used.'],
 				['What am I agreeing to?', 'Our <a href="' + esc(HistorificationWizard.termsUrl) + '" target="_blank" rel="noopener">Terms &amp; Conditions</a> — how the service works, billing, and your content rights. We record the date you accept.'],
 				['Can I change plans later?', 'Yes — from Settings, anytime. Upgrading from Free starts right away (you pay a part-month amount, then the full price on the 1st). Switching between paid plans, or downgrading, takes effect from the 1st of the following month.']
@@ -314,13 +314,13 @@
 		root().html(
 			'<div class="hsf-step hsf-center">' +
 			'<h1>' + esc('Tell your business’s story, every day') + '</h1>' +
-			'<p class="hsf-lead">Answer a few quick questions and we’ll show you a real sample drawn from the history of your business or industry: an article, images in <em>your</em> style and a narrated video. Nothing is published.</p>' +
+			'<p class="hsf-lead">Answer a few quick questions about your business and we’ll design your look, with real image previews in <em>your</em> style. Nothing is published.</p>' +
 			'<p><button class="button button-primary button-hero" id="hsf-start">Get started</button></p>' +
 			'<p class="hsf-consent description">By clicking “Get started”, a free workspace is created for this site on the Historification service, and your site’s public details (title, tagline, pages and recent posts) are sent to it to draft your profile. ' +
 				'<a href="' + esc(HistorificationWizard.termsUrl) + '" target="_blank" rel="noopener">Terms</a> · ' +
 				'<a href="' + esc(HistorificationWizard.privacyUrl) + '" target="_blank" rel="noopener">Privacy</a></p>' +
 			faqPanel('Common questions', [
-				['Is this free?', 'Yes. Creating your account and everything in this setup is <strong>free</strong>, and you’ll see a real sample before paying anything. Paid plans add daily production: an article, image carousel and narrated video, published on your schedule.'],
+				['Is this free?', 'Yes. Creating your account and everything in this setup is <strong>free</strong>, and you’ll preview real images in your style before paying anything. The Free plan then includes up to 5 articles a month. Paid plans add daily production: an article, image carousel and narrated video, published on your schedule.'],
 				['Will it publish anything without me?', '<strong>No.</strong> Nothing goes live during setup — you’re only <em>designing</em> your content. Publishing happens later, on a schedule you control, and you can review drafts first.'],
 				['What do I need to have ready?', 'Nothing. We read your site (or a short description) and draft everything for you — you just tweak what you like.'],
 				['How long does this take?', 'A few minutes. You can go <strong>back a step</strong> anytime with the Back button, and nothing is lost.'],
@@ -969,7 +969,7 @@
 			}
 		} else {
 			html += '<div class="hsf-upsell"><h3>Want the full experience?</h3>' +
-				'<p>Subscribers get the complete daily pipeline: a full article, a 10-image carousel in your style, and a narrated video — published automatically.</p>' +
+				'<p>Paid plans add daily production: a full article, a 10-image carousel in your style, and a narrated video — published automatically.</p>' +
 				'<a class="button" href="https://historification.net/pricing" target="_blank" rel="noopener">See plans &rarr;</a></div>';
 		}
 

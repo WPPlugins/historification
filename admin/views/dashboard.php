@@ -115,7 +115,7 @@ endif;
 	<?php elseif ( ! $wizard_done ) : ?>
 		<div class="notice notice-warning historification-setup-banner"><p>
 			<strong><?php esc_html_e( 'Finish setting up Historification.', 'historification' ); ?></strong>
-			<?php esc_html_e( 'Answer a few quick questions and see a real sample of your daily content — in your own style and voice.', 'historification' ); ?>
+			<?php esc_html_e( 'Answer a few quick questions and preview real images in your own style.', 'historification' ); ?>
 			&nbsp;<a class="button button-primary" href="<?php echo esc_url( $wizard_url ); ?>"><?php esc_html_e( 'Run setup', 'historification' ); ?></a>
 		</p></div>
 	<?php endif; ?>
