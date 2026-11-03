@@ -106,15 +106,15 @@ endif;
 		<div class="notice notice-warning"><p>
 			<?php
 			printf(
-				/* translators: %s: settings URL */
-				wp_kses( __( 'Welcome! Add your API key in <a href="%s">Settings</a> to get started.', 'historification' ), array( 'a' => array( 'href' => array() ) ) ),
-				esc_url( $settings_url )
+				/* translators: %s: setup page URL */
+				wp_kses( __( 'Welcome! <a href="%s">Run the quick setup</a> to get started.', 'historification' ), array( 'a' => array( 'href' => array() ) ) ),
+				esc_url( $wizard_url )
 			);
 			?>
 		</p></div>
 	<?php elseif ( ! $wizard_done ) : ?>
 		<div class="notice notice-warning historification-setup-banner"><p>
-			<strong><?php esc_html_e( 'Your Historification engine isn’t set up yet.', 'historification' ); ?></strong>
+			<strong><?php esc_html_e( 'Finish setting up Historification.', 'historification' ); ?></strong>
 			<?php esc_html_e( 'Answer a few quick questions and see a real sample of your daily content — in your own style and voice.', 'historification' ); ?>
 			&nbsp;<a class="button button-primary" href="<?php echo esc_url( $wizard_url ); ?>"><?php esc_html_e( 'Run setup', 'historification' ); ?></a>
 		</p></div>

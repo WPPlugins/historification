@@ -200,7 +200,7 @@ final class Historification_Plugin {
 						array( 'id' => 'starter', 'name' => __( 'Starter', 'historification' ), 'price' => __( '£29', 'historification' ), 'per' => __( '/mo', 'historification' ),
 							'blurb' => __( 'One fully-produced article a day — article, carousel and narrated video, published for you.', 'historification' ) ),
 						array( 'id' => 'pro', 'name' => __( 'Pro', 'historification' ), 'price' => __( '£79', 'historification' ), 'per' => __( '/mo', 'historification' ),
-							'blurb' => __( 'Twice-daily publishing and the highest limits — for serious, high-volume blogs.', 'historification' ) ),
+							'blurb' => __( 'Twice-daily publishing and the highest limits — for businesses publishing at high volume.', 'historification' ) ),
 					),
 				)
 			);
@@ -218,7 +218,7 @@ final class Historification_Plugin {
 					'done'       => __( 'Done', 'historification' ),
 					'confirmPub' => __( 'Publish this video to the selected network?', 'historification' ),
 					// Batch "Generate everything". {tokens} are replaced in JS.
-					'genConfirm' => __( 'Generate the FULL pipeline (article + image carousel + narrated video) for {n} draft(s)?{nl}This uses roughly {credits} credits and runs in the background — you can keep working, but leave this tab open to watch progress. Continue?', 'historification' ),
+					'genConfirm' => __( 'Create everything (article + image carousel + narrated video) for {n} draft(s)?{nl}This uses roughly {credits} credits and runs in the background — you can keep working, but leave this tab open to watch progress. Continue?', 'historification' ),
 					'genNone'    => __( 'No drafts on this page to generate.', 'historification' ),
 					'genStarting' => __( 'Starting…', 'historification' ),
 					'genFailStart' => __( 'Failed to start.', 'historification' ),
@@ -228,7 +228,7 @@ final class Historification_Plugin {
 					'genAllDone' => __( 'All done! Reloading…', 'historification' ),
 					'genDoneErr' => __( 'Finished — {e} had errors (see below).', 'historification' ),
 					'genStop'    => __( 'Stop', 'historification' ),
-					'genStopped' => __( 'Stopped. Any job already running will still finish.', 'historification' ),
+					'genStopped' => __( 'Stopped. Anything already being created will still finish.', 'historification' ),
 					'genErrHead' => __( 'Articles that failed:', 'historification' ),
 					'genErrOpen' => __( 'open', 'historification' ),
 				),

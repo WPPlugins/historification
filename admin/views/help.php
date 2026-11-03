@@ -30,9 +30,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<div class="notice notice-warning"><p>
 			<?php
 			printf(
-				/* translators: %s: settings URL */
-				wp_kses( __( 'Add your Historification API key in <a href="%s">Settings</a> to use Help &amp; Feedback.', 'historification' ), array( 'a' => array( 'href' => array() ) ) ),
-				esc_url( admin_url( 'admin.php?page=' . Historification_Settings::PAGE_SLUG ) )
+				/* translators: %s: setup page URL */
+				wp_kses( __( '<a href="%s">Finish setup</a> to use the assistant, suggestions and support tickets.', 'historification' ), array( 'a' => array( 'href' => array() ) ) ),
+				esc_url( admin_url( 'admin.php?page=' . Historification_Wizard::PAGE_SLUG ) )
 			);
 			?>
 		</p></div>

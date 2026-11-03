@@ -593,7 +593,7 @@
 		$( '#hsf-modal-title' ).text( opts.title );
 		$( '#hsf-modal-body' ).html(
 			'<p class="description">' + opts.intro + '</p>' +
-			'<p><button type="button" class="button" id="hsf-cap-gen">✨ Generate caption (1 credit)</button>' +
+			'<p><button type="button" class="button" id="hsf-cap-gen">Generate caption (1 credit)</button>' +
 			' <span class="hsf-status" id="hsf-cap-gen-status"></span></p>' +
 			'<textarea id="hsf-cap-text" class="large-text" rows="9"></textarea>' +
 			'<p class="hsf-cap-meta"><span id="hsf-cap-count"></span>' +

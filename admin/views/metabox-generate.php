@@ -166,9 +166,9 @@ function historification_render_log_data( $component, $entries ) {
 		<div class="notice notice-warning inline"><p>
 			<?php
 			printf(
-				/* translators: %s: settings URL */
-				wp_kses( __( 'Add your API key in <a href="%s">Historification Settings</a> to enable generation.', 'historification' ), array( 'a' => array( 'href' => array() ) ) ),
-				esc_url( admin_url( 'admin.php?page=' . Historification_Settings::PAGE_SLUG ) )
+				/* translators: %s: setup page URL */
+				wp_kses( __( '<a href="%s">Finish Historification setup</a> to start creating content.', 'historification' ), array( 'a' => array( 'href' => array() ) ) ),
+				esc_url( admin_url( 'admin.php?page=' . Historification_Wizard::PAGE_SLUG ) )
 			);
 			?>
 		</p></div>
@@ -203,7 +203,7 @@ function historification_render_log_data( $component, $entries ) {
 			<span class="hsf-state <?php echo ( $hsf_is_pub || $hsf_sched_ts ) ? 'is-ok' : 'is-bad'; ?>">
 				<?php echo ( $hsf_is_pub || $hsf_sched_ts ) ? '&#10003;' : '&#10005;'; ?>
 			</span>
-			<h4>📅 <?php esc_html_e( 'Publishing schedule', 'historification' ); ?></h4>
+			<h4><?php esc_html_e( 'Publishing schedule', 'historification' ); ?></h4>
 			<span class="hsf-chip <?php echo ( $hsf_is_pub || $hsf_sched_ts ) ? 'is-ready' : ''; ?>">
 				<?php
 				if ( $hsf_is_pub ) {
@@ -255,7 +255,7 @@ function historification_render_log_data( $component, $entries ) {
 	<?php if ( ! $has_content ) : ?>
 		<div class="hsf-card">
 			<div class="hsf-card-head">
-				<h4>📝 <?php esc_html_e( 'Article', 'historification' ); ?></h4>
+				<h4><?php esc_html_e( 'Article', 'historification' ); ?></h4>
 				<span class="hsf-chip"><?php esc_html_e( 'Empty', 'historification' ); ?></span>
 				<span class="hsf-status" id="hsf-article-status"></span>
 				<?php
@@ -285,7 +285,7 @@ function historification_render_log_data( $component, $entries ) {
 				?>
 			</div>
 			<div class="hsf-card-body">
-				<p class="description"><?php esc_html_e( 'Enter a one-line editorial brief; the engine writes the title, body, excerpt, category, tags and countries into the post.', 'historification' ); ?></p>
+				<p class="description"><?php esc_html_e( 'Enter a one-line brief. Historification writes the title, body, excerpt, category, tags and countries into the post.', 'historification' ); ?></p>
 				<?php
 				// If this draft was created from a generated idea, seed the brief
 				// so the writer can expand it into a full article in one click.
@@ -319,7 +319,7 @@ function historification_render_log_data( $component, $entries ) {
 					title="<?php echo $has_full ? esc_attr__( 'All 10 images present', 'historification' ) : esc_attr__( 'Images missing', 'historification' ); ?>">
 					<?php echo $has_full ? '&#10003;' : '&#10005;'; ?>
 				</span>
-				🖼️ <?php esc_html_e( 'Image carousel', 'historification' ); ?>
+				<?php esc_html_e( 'Image carousel', 'historification' ); ?>
 			</h4>
 			<span class="hsf-chip <?php echo $live_count ? 'is-ready' : ''; ?>" id="hsf-carousel-chip">
 				<?php
@@ -608,7 +608,7 @@ function historification_render_log_data( $component, $entries ) {
 					title="<?php echo $video_url ? esc_attr__( 'Video ready', 'historification' ) : esc_attr__( 'No video yet', 'historification' ); ?>">
 					<?php echo $video_url ? '&#10003;' : '&#10005;'; ?>
 				</span>
-				🎬 <?php esc_html_e( 'Narrated video', 'historification' ); ?>
+				<?php esc_html_e( 'Narrated video', 'historification' ); ?>
 			</h4>
 			<span class="hsf-chip <?php echo $video_url ? 'is-ready' : ''; ?>">
 				<?php echo $video_url ? esc_html__( 'Ready', 'historification' ) : esc_html__( 'None yet', 'historification' ); ?>

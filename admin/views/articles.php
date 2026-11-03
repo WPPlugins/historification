@@ -29,7 +29,7 @@ $base_url = admin_url( 'admin.php?page=' . Historification_Articles::PAGE_SLUG )
 	<button type="button" id="hsf-generate-ideas" class="page-title-action button-primary" data-count="<?php echo esc_attr( $hsf_gen_count ); ?>" <?php disabled( $hsf_ideas_full ); ?>>
 		<?php
 		/* translators: %d: number of ideas */
-		printf( esc_html__( '✨ Generate %d article ideas', 'historification' ), (int) $hsf_ideas_label );
+		printf( esc_html__( 'Generate %d article ideas', 'historification' ), (int) $hsf_ideas_label );
 		?>
 	</button>
 	<span id="hsf-ideas-status" class="hsf-ideas-status" aria-live="polite"></span>
@@ -115,7 +115,7 @@ $base_url = admin_url( 'admin.php?page=' . Historification_Articles::PAGE_SLUG )
 			$hsf_active = ( (int) $hsf_batch['remaining'] > 0 );
 			?>
 			<div class="hsf-genall-bar" data-active="<?php echo $hsf_active ? '1' : '0'; ?>">
-				<button type="button" id="hsf-generate-all" class="button button-primary" <?php disabled( $hsf_active ); ?> title="<?php esc_attr_e( 'Runs the full pipeline (article + carousel + video) for every draft shown on this page.', 'historification' ); ?>">
+				<button type="button" id="hsf-generate-all" class="button button-primary" <?php disabled( $hsf_active ); ?> title="<?php esc_attr_e( 'Creates everything (article + carousel + video) for every draft shown on this page.', 'historification' ); ?>">
 					<?php esc_html_e( '⚡ Generate everything on this page', 'historification' ); ?>
 				</button>
 				<button type="button" id="hsf-genall-stop" class="button"<?php echo $hsf_active ? '' : ' style="display:none"'; ?>>
@@ -397,7 +397,7 @@ $base_url = admin_url( 'admin.php?page=' . Historification_Articles::PAGE_SLUG )
 				<textarea id="hsf-ideas-focus" rows="3" class="large-text" placeholder="<?php esc_attr_e( 'e.g. focus on 20th-century labour movements in Latin America', 'historification' ); ?>"></textarea>
 				<p class="hsf-ideas-modal-actions">
 					<button type="button" class="button button-primary" id="hsf-ideas-generate-confirm">
-						<?php esc_html_e( '✨ Generate ideas', 'historification' ); ?>
+						<?php esc_html_e( 'Generate ideas', 'historification' ); ?>
 					</button>
 					<button type="button" class="button" id="hsf-ideas-modal-cancel"><?php esc_html_e( 'Cancel', 'historification' ); ?></button>
 				</p>

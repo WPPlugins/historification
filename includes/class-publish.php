@@ -411,7 +411,7 @@ class Historification_Publish {
 		) );
 		Historification_CPT::log( $post_id, 'video', sprintf(
 			/* translators: 1: network, 2: publish id */
-			__( 'Publishing narrated video to %1$s — job %2$s started.', 'historification' ),
+			__( 'Publishing narrated video to %1$s (reference %2$s).', 'historification' ),
 			ucfirst( $platform ), $result['publish_id']
 		) );
 		return $result;

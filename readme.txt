@@ -4,29 +4,51 @@ Tags: ai, social media, video, youtube, instagram
 Requires at least: 6.2
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 2.4.45
+Stable tag: 2.4.46
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Transform how your company communicates for the age of reels and shorts — AI video, article and carousel, auto-published to your social networks.
+Turn the history behind your business into short videos, articles and image carousels, published to your social channels on your schedule.
 
 == Description ==
 
-Your customers' attention has moved to the short-form feed — reels, shorts and stories watched in the gaps of the day. Historification helps your company meet them there: it turns your expertise into polished short-form video, backed by a full article and image carousel, and publishes everything across your social networks automatically. You bring the topic and the taste; the plugin — a thin client for the Historification hosted backend — does the production and distribution.
+**Every business has a history worth telling. Historification turns it into the short videos your customers actually watch.**
 
-The heavy lifting (AI generation, video assembly, platform OAuth, billing) happens on the Historification backend — nothing CPU-intensive runs on your WordPress host. Your articles live in WordPress as a custom post type, so your content stays on your domain.
+Give it one topic from the story of your company, your industry or your region. Historification writes the article, creates a 10-image carousel and produces a narrated vertical video in your brand's style. It then publishes them to YouTube, Instagram and Facebook on your schedule.
 
-**You will need a Historification account and API key** from https://historification.net. The plugin sends your article content to the backend for processing; see the Privacy section.
+It is built for business owners and marketing teams who want consistent, distinctive content without filming, editing or a production team. Real stories give your brand something to say beyond the next offer, and they give people a reason to watch to the end.
 
-Features:
+= What you get from each topic =
 
-* AI article generation from a one-line editorial brief
-* 10-image carousel in a consistent visual style
-* Narrated vertical video (voiceover + captions) assembled from the carousel
-* One-click publishing to YouTube, Instagram and Facebook
-* Connect your own social accounts via OAuth (tokens never leave the backend)
-* Flexible publishing schedule — choose your cadence (twice a day to weekly, or paused) and times
-* Usage + engagement dashboard
+* **A full article** on your own website, written in your brand's voice, with optional references
+* **A 10-image carousel** in one consistent visual style that you choose
+* **A narrated vertical video** with voiceover and captions, ready for reels and shorts
+* **Publishing** to YouTube, Instagram and Facebook, with captions written for you
+* **Performance insights**, showing views and engagement for each article
+
+= How it works =
+
+1. **Tell it about your business.** Setup reads your website, or a short description, and drafts your profile, voice and audience for you to edit.
+2. **Choose your look.** Compare three image styles and fine-tune your favourite, then pick a narrator.
+3. **See a real sample.** Review an article, images and a video made for your business before you choose a plan.
+4. **Publish on your schedule.** Generate a batch of ideas, review and edit what you like, and set how often it goes out.
+
+= You stay in control =
+
+* Nothing is published during setup.
+* Every article, image and caption can be reviewed and edited before it goes out.
+* You set your own ground rules, such as topics to avoid or spelling to use.
+* Your articles and media live in your own WordPress site, so your content stays yours.
+
+= Plans =
+
+* **Free:** see a sample, then up to 5 articles a month. No card needed.
+* **Starter (£29/month):** one fully produced article a day.
+* **Pro (£79/month):** two fully produced articles a day, with the highest limits.
+
+= What you need to know =
+
+Historification relies on a hosted service, so a Historification account is required. Setup creates a free one for you. Your site details and the content you choose to process are sent to that service, which uses AI to generate your content; see "External services" below for exactly what is sent and when.
 
 == External services ==
 
@@ -51,13 +73,21 @@ To produce and deliver your content, the backend in turn uses OpenAI (text, imag
 
 == Installation ==
 
-1. Upload the plugin and activate it.
-2. Go to Historification → Settings and paste your API key.
-3. Set your topic profile (niche, voice, brand, audience).
-4. Connect YouTube / Instagram / Facebook.
-5. Create a Historification Article, generate content, and publish.
+1. In your WordPress admin, go to Plugins > Add New, search for "Historification", then install and activate it.
+2. Open Historification in the admin menu and follow the setup, which takes a few minutes and creates your free account.
+3. Review your sample, then choose a plan. The Free plan needs no card.
+4. Connect YouTube, Instagram and Facebook under Historification > Settings > Networks.
+5. Go to Historification > Articles, generate your first ideas and create your content.
 
 == Changelog ==
+
+= 2.4.46 =
+* Clearer wording throughout the plugin and setup, written for businesses.
+* New logo, menu icon and a consistent look across the setup screens.
+* Dashboard totals now count only content made with Historification, matching the Articles page.
+* Messages before setup is finished now point to Setup.
+* More helpful messages when content generation is temporarily unavailable.
+* Fixed a PHP warning on the Settings page before an account is connected.
 
 = 2.4.45 =
 * Unique prefixes throughout: the wizard and slideshow JavaScript objects, the insights transient, and the insights database table now all use the full `historification` prefix instead of the short `hsf` one.
@@ -79,14 +109,23 @@ To produce and deliver your content, the backend in turn uses OpenAI (text, imag
 
 == Frequently Asked Questions ==
 
+= My business isn't about history. Is this for me? =
+Yes, if your business has a story to tell. Every company, trade and region has a past: how your industry began, the people who shaped it, or how your town grew up around it. Those stories are the raw material, and setup helps you find your angle.
+
 = Do I need an account? =
-Yes. Historification requires an API key from https://historification.net. A free tier is available.
+Yes. Setup creates a free Historification account for your site, with no card needed. If this site already has an account, you can reconnect it with your API key.
+
+= Will it publish anything without my approval? =
+Nothing is published during setup. Once you connect your networks, finished articles go out on your publishing schedule, so review them while they are drafts. You can turn off automatic social publishing under Settings > Features.
+
+= Is the AI-written content accurate? =
+AI can make mistakes, especially with dates, names and historical detail. Please review content before it goes out. You can ask for references in articles, and set ground rules for what to always avoid or include.
 
 = Where is my content stored? =
-Your articles are stored in WordPress as a custom post type. Generated media (images/video) is hosted on the backend CDN; you can optionally download it into your Media Library.
+In your own WordPress site. Articles are saved as WordPress content, and generated images and videos are copied into your Media Library folder. The Historification service only keeps generated files temporarily.
 
 = How much does Historification cost? =
-There is a Free tier. Paid plans are Starter (£29/month) and Pro (£79/month), billed monthly. See https://historification.net for current plans and limits.
+There is a Free tier. Paid plans are Starter (£29/month) and Pro (£79/month), billed monthly. The Free plan includes up to 5 articles a month; Starter gives one fully produced article a day and Pro gives two. See https://historification.net for current plans and limits.
 
 = How are payments handled? =
 Securely by Stripe. When you subscribe you are taken to Stripe's hosted checkout to enter your card — card details never touch your WordPress site or the Historification backend. You can update your card or cancel at any time from the in-plugin "Manage billing" button, which opens your Stripe billing portal.
@@ -98,4 +137,4 @@ Upgrading from Free starts your subscription immediately: you pay a prorated par
 Cancel any time (Settings → Change plan → Free, or via the Stripe billing portal). Your paid plan stays active until the end of the period you have already paid for, then drops to Free. Payments are non-refundable — there are no refunds for partial months, unused allowances or downgrades. See https://historification.net/terms.
 
 = What data does the plugin send, and where? =
-See the "External services" section above. In short: your content and account details go to the Historification backend; payment details go to Stripe; your articles themselves stay in WordPress.
+See the "External services" section above. In short: your content and account details go to the Historification service; payment details go to Stripe; your articles themselves stay in WordPress.

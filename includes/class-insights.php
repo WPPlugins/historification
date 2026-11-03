@@ -340,7 +340,7 @@ class Historification_Insights {
 	public function register_menu() {
 		add_submenu_page(
 			Historification_Settings::PARENT_SLUG,
-			__( 'Facebook Insights', 'historification' ),
+			__( 'Social Insights', 'historification' ),
 			__( 'Insights', 'historification' ),
 			'edit_posts',
 			self::PAGE_SLUG,

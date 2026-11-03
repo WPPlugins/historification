@@ -37,7 +37,7 @@ $hsf_guide = array(
 	__( 'Getting started', 'historification' ) => array(
 		array(
 			'title' => __( 'What Historification does', 'historification' ),
-			'body'  => __( '<p>Historification turns one editorial decision into a full publication. From a single topic it writes an <strong>article</strong>, builds a 10-image <strong>carousel</strong> and a narrated vertical <strong>video</strong>, publishes them to your social networks, and reports how they perform.</p><p>You stay in control: you review and edit everything, and nothing goes out until you have connected your accounts and approved it.</p>', 'historification' ),
+			'body'  => __( '<p>Historification turns one topic into a complete set of content. From a single idea it writes an <strong>article</strong>, builds a 10-image <strong>carousel</strong> and a narrated vertical <strong>video</strong>, publishes them to your social networks, and reports how they perform.</p><p>You stay in control: you review and edit everything, and nothing goes out until you have connected your accounts and approved it.</p>', 'historification' ),
 		),
 		array(
 			'title' => __( 'The setup wizard', 'historification' ),
@@ -81,7 +81,7 @@ $hsf_guide = array(
 		),
 		array(
 			'title' => __( 'Generate everything / auto-build', 'historification' ),
-			'body'  => __( '<p><strong>Generate everything on this page</strong> runs the full pipeline for every draft shown. Keep the tab open to watch progress; it also continues in the background and runs about 5 jobs at once, so a full page can take a while. Anything that fails is listed so you can retry it.</p><p><strong>Auto-build content on the 1st</strong> (Settings → Features, off by default) builds any waiting drafts automatically each month, up to your plan’s limit.</p>', 'historification' ),
+			'body'  => __( '<p><strong>Generate everything on this page</strong> creates the article, carousel and video for every draft shown. Keep the tab open to watch progress; it also continues in the background and works on about 5 items at once, so a full page can take a while. Anything that fails is listed so you can retry it.</p><p><strong>Auto-build content on the 1st</strong> (Settings → Features, on by default) builds any waiting drafts automatically each month, up to your plan’s limit.</p>', 'historification' ),
 		),
 		array(
 			'title' => __( 'Removing a social post', 'historification' ),
@@ -137,7 +137,7 @@ $hsf_guide = array(
 			'title' => __( 'Your data and privacy', 'historification' ),
 			'body'  => sprintf(
 				/* translators: %s: link to the full Privacy page */
-				__( '<p>The backend processes your content only to provide the service — writing articles, building media, publishing, and reporting performance. Your social-network access tokens are stored <strong>encrypted</strong> and used only to publish and read back performance for your own accounts. We record metadata about actions (what was generated or published, counts, credits) for billing and support — not third-party personal data or your article text. We don’t sell your data, and you can disconnect any network any time in Settings.</p><p>See the full <a href="%s" target="_blank" rel="noopener">Privacy Policy</a> for detail.</p>', 'historification' ),
+				__( '<p>The Historification service processes your content only to provide the service — writing articles, building media, publishing, and reporting performance. Your social-network access tokens are stored <strong>encrypted</strong> and used only to publish and read back performance for your own accounts. We record metadata about actions (what was generated or published, counts, credits) for billing and support — not third-party personal data or your article text. We don’t sell your data, and you can disconnect any network any time in Settings.</p><p>See the full <a href="%s" target="_blank" rel="noopener">Privacy Policy</a> for detail.</p>', 'historification' ),
 				esc_url( $hsf_privacy_url )
 			),
 		),
@@ -148,8 +148,8 @@ $hsf_guide = array(
 			'body'  => __( '<p>Usually your monthly article or credit allowance is used up — it resets on the 1st. Failed items show an error you can open and retry. To get more this month, upgrade (takes effect next month) or wait for the reset.</p>', 'historification' ),
 		),
 		array(
-			'title' => __( 'A job seems stuck', 'historification' ),
-			'body'  => __( '<p>Jobs that run too long (about 20 minutes) are stopped automatically and flagged, so a batch never jams. Open the affected article and try that step again.</p>', 'historification' ),
+			'title' => __( 'A carousel or video seems stuck', 'historification' ),
+			'body'  => __( '<p>Anything that runs too long (about 20 minutes) are stopped automatically and flagged, so a batch never jams. Open the affected article and try that step again.</p>', 'historification' ),
 		),
 		array(
 			'title' => __( 'A network won’t connect or keeps failing', 'historification' ),

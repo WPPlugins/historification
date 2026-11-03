@@ -61,7 +61,7 @@ class Historification_Support {
 			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'historification' ) ), 403 );
 		}
 		if ( ! $this->api->is_configured() ) {
-			wp_send_json_error( array( 'message' => __( 'Add your API key in Settings first.', 'historification' ) ) );
+			wp_send_json_error( array( 'message' => __( 'Please finish setup first: go to Historification > Setup.', 'historification' ) ) );
 		}
 	}
 

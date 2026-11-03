@@ -428,7 +428,7 @@ class Historification_Wizard {
 		$this->guard();
 		$job_id = isset( $_POST['job_id'] ) ? sanitize_text_field( wp_unslash( $_POST['job_id'] ) ) : '';
 		if ( '' === $job_id ) {
-			wp_send_json_error( array( 'message' => __( 'Missing job id.', 'historification' ) ) );
+			wp_send_json_error( array( 'message' => __( 'Something went wrong. Please refresh the page and try again.', 'historification' ) ) );
 		}
 		$job = $this->api->get_job( $job_id );
 		if ( is_wp_error( $job ) ) {

@@ -1,6 +1,6 @@
 <?php
 /**
- * "How Historification runs your blog" — a shared, plain-language description of
+ * "How Historification runs your content" — a shared, plain-language description of
  * the end-to-end automation, included on the Dashboard, Articles and Settings
  * pages. Rendered as a collapsible panel, COLLAPSED by default (click to expand).
  *
@@ -21,7 +21,7 @@ $hsf_settings = admin_url( 'admin.php?page=' . Historification_Settings::PAGE_SL
 	<summary class="hsf-automation-summary">
 		<span class="hsf-automation-caret" aria-hidden="true"></span>
 		<span class="dashicons dashicons-controls-play"></span>
-		<span class="hsf-automation-title"><?php esc_html_e( 'How Historification runs your blog', 'historification' ); ?></span>
+		<span class="hsf-automation-title"><?php esc_html_e( 'How Historification runs your content', 'historification' ); ?></span>
 		<span class="hsf-automation-status <?php echo $hsf_auto_on ? 'is-on' : 'is-off'; ?>">
 			<?php
 			echo $hsf_auto_on

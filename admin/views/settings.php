@@ -155,7 +155,7 @@ $hsf_tabs = array(
 		<div class="notice notice-error inline"><p>
 			<?php
 			/* translators: %s: error message */
-			echo esc_html( sprintf( __( 'Could not reach the backend: %s', 'historification' ), $account->get_error_message() ) );
+			echo esc_html( sprintf( __( 'Could not connect to the Historification service: %s', 'historification' ), $account->get_error_message() ) );
 			?>
 		</p></div>
 	<?php endif; ?>
@@ -253,7 +253,7 @@ $hsf_tabs = array(
 								<?php esc_html_e( 'On the 1st of each month, automatically build the content for any articles still waiting (recommended — on by default)', 'historification' ); ?>
 							</label>
 							<p class="description">
-								<?php esc_html_e( 'This is the heart of the automation: once a month we run the full pipeline (article → image carousel → narrated video) for every draft still waiting for its content — so a month of posts is built and scheduled without you clicking “Generate everything.” It stops automatically when your monthly plan limit is reached, and only builds drafts that already exist (create them with “Generate ideas”). Turn it off only if you prefer to build everything by hand.', 'historification' ); ?>
+								<?php esc_html_e( 'This is the heart of the automation: once a month we create the full set (article → image carousel → narrated video) for every draft still waiting for its content — so a month of posts is built and scheduled without you clicking “Generate everything.” It stops automatically when your monthly plan limit is reached, and only builds drafts that already exist (create them with “Generate ideas”). Turn it off only if you prefer to build everything by hand.', 'historification' ); ?>
 							</p>
 						</td>
 					</tr>
@@ -319,7 +319,7 @@ $hsf_tabs = array(
 				<p class="description" style="margin-top:0;"><?php esc_html_e( 'This defines the editorial context every generation inherits.', 'historification' ); ?></p>
 				<table class="form-table" role="presentation">
 					<tr>
-						<th scope="row"><label for="hsf_brand"><?php esc_html_e( 'Brand / publication name', 'historification' ); ?></label></th>
+						<th scope="row"><label for="hsf_brand"><?php esc_html_e( 'Business or brand name', 'historification' ); ?></label></th>
 						<td><input name="brand_name" id="hsf_brand" type="text" class="regular-text" value="<?php echo esc_attr( $profile['brand_name'] ); ?>" /></td>
 					</tr>
 					<tr>
@@ -351,7 +351,7 @@ $hsf_tabs = array(
 			<div class="hsf-panel">
 				<div class="hsf-panel-head"><h2><?php esc_html_e( 'Article content', 'historification' ); ?></h2></div>
 				<p class="description" style="max-width:680px;margin-top:0;">
-					<?php esc_html_e( 'How the full article body is written when you click “Generate article”. Your topic profile (niche, voice, audience) is always applied automatically, and the engine always adds the required output format (title, excerpt, tags, etc.) — so you can’t break generation by editing this.', 'historification' ); ?>
+					<?php esc_html_e( 'How the full article body is written when you click “Generate article”. Your topic profile (niche, voice, audience) is always applied automatically, and Historification always adds the required output format (title, excerpt, tags, etc.) — so you can’t break generation by editing this.', 'historification' ); ?>
 				</p>
 				<table class="form-table" role="presentation">
 					<tr>
@@ -384,7 +384,7 @@ $hsf_tabs = array(
 								<?php
 								printf(
 									/* translators: %s: placeholder token */
-									esc_html__( 'How ideas are brainstormed. Your topic profile (niche, voice, audience) is always applied automatically. Placeholder: %s. The engine always adds the required output format.', 'historification' ),
+									esc_html__( 'How ideas are brainstormed. Your topic profile (niche, voice, audience) is always applied automatically. Placeholder: %s. Historification always adds the required output format.', 'historification' ),
 									'{count}'
 								);
 								?>
@@ -400,7 +400,7 @@ $hsf_tabs = array(
 			<div class="hsf-panel">
 				<div class="hsf-panel-head"><h2><?php esc_html_e( 'Narrated video script', 'historification' ); ?></h2></div>
 				<p class="description" style="max-width:680px;margin-top:0;">
-					<?php esc_html_e( 'Controls how the voiceover script is written. The placeholders below are filled in automatically for each video; the engine always adds the slide descriptions and the required output format.', 'historification' ); ?>
+					<?php esc_html_e( 'Controls how the voiceover script is written. The placeholders below are filled in automatically for each video; Historification always adds the slide descriptions and the required output format.', 'historification' ); ?>
 				</p>
 				<table class="form-table" role="presentation">
 					<tr>
@@ -481,7 +481,7 @@ $hsf_tabs = array(
 					<tr>
 						<th scope="row"><label for="hsf_video_outro"><?php esc_html_e( 'Closing line', 'historification' ); ?></label></th>
 						<td>
-							<textarea name="hsf_video_outro" id="hsf_video_outro" rows="2" class="large-text" placeholder="<?php esc_attr_e( 'e.g. Read the full article on our blog, link in bio', 'historification' ); ?>"><?php echo esc_textarea( Historification_Narration::outro() ); ?></textarea>
+							<textarea name="hsf_video_outro" id="hsf_video_outro" rows="2" class="large-text" placeholder="<?php esc_attr_e( 'e.g. Read the full article on our website, link in bio', 'historification' ); ?>"><?php echo esc_textarea( Historification_Narration::outro() ); ?></textarea>
 							<p class="description"><?php esc_html_e( 'Optional. A short sign-off the narrator ends every video with — e.g. pointing viewers to the full article or the link in bio. Describe what it should say (not the exact words); it is rephrased each video. Leave blank for no closing line.', 'historification' ); ?></p>
 						</td>
 					</tr>
@@ -510,7 +510,7 @@ $hsf_tabs = array(
 			<div class="hsf-panel">
 				<div class="hsf-panel-head"><h2><?php esc_html_e( 'Connected networks', 'historification' ); ?></h2></div>
 				<?php if ( ! $api_key ) : ?>
-					<p class="description" style="margin:0;"><?php esc_html_e( 'Save your API key first, then connect your networks here.', 'historification' ); ?></p>
+					<p class="description" style="margin:0;"><?php esc_html_e( 'Finish setup first, then connect your networks here.', 'historification' ); ?></p>
 				<?php else : ?>
 					<div class="hsf-net-list">
 						<?php foreach ( $networks as $slug => $label ) : ?>
@@ -565,10 +565,10 @@ $hsf_tabs = array(
 		var msg = document.getElementById( 'hsf-plan-msg' );
 		var pend = document.getElementById( 'hsf-plan-pending' );
 		var PLAN = {
-			current: <?php echo wp_json_encode( $hsf_cur ); ?>,
-			hasSub: <?php echo $has_sub ? 'true' : 'false'; ?>,
+			current: <?php echo wp_json_encode( isset( $hsf_cur ) ? $hsf_cur : '' ); ?>,
+			hasSub: <?php echo ! empty( $has_sub ) ? 'true' : 'false'; ?>,
 			effective: <?php echo wp_json_encode( date_i18n( 'j F Y', strtotime( 'first day of next month' ) ) ); ?>,
-			labels: <?php echo wp_json_encode( $hsf_plans ); ?>
+			labels: <?php echo wp_json_encode( isset( $hsf_plans ) ? $hsf_plans : array() ); ?>
 		};
 		var T = {
 			ask: <?php echo wp_json_encode( __( 'Change your plan to {new}?', 'historification' ) ); ?>,

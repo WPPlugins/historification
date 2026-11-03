@@ -225,7 +225,7 @@ class Historification_Pipeline {
 
 	/** Friendly message shown when a run stops because the monthly plan is used up. */
 	public static function limit_message() {
-		return __( "You're all set for this month. Next month we can automatically run the generating and publishing engine for you on the 1st.", 'historification' );
+		return __( "You’ve reached this month’s plan limit. Your allowance resets on the 1st.", 'historification' );
 	}
 
 	// ── Queueing ──────────────────────────────────────────────────────────────
@@ -456,7 +456,7 @@ class Historification_Pipeline {
 			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'historification' ) ), 403 );
 		}
 		if ( ! historification()->api->is_configured() ) {
-			wp_send_json_error( array( 'message' => __( 'Add your API key in Settings first.', 'historification' ) ) );
+			wp_send_json_error( array( 'message' => __( 'Please finish setup first: go to Historification > Setup.', 'historification' ) ) );
 		}
 		$ids = ( isset( $_POST['ids'] ) && is_array( $_POST['ids'] ) )
 			? array_map( 'absint', wp_unslash( $_POST['ids'] ) ) : array();

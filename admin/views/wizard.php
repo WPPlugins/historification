@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<div class="hsf-wizard-card">
 		<div class="hsf-wizard-head">
 			<button type="button" class="hsf-wizard-back" id="hsf-wizard-back" hidden>&larr; <?php esc_html_e( 'Back', 'historification' ); ?></button>
-			<span class="hsf-wizard-logo">H</span>
+			<img class="hsf-wizard-logo" src="<?php echo esc_url( HISTORIFICATION_URL . 'admin/images/logo.svg' ); ?>" alt="" width="28" height="28" />
 			<span class="hsf-wizard-title"><?php esc_html_e( 'Historification Setup', 'historification' ); ?></span>
 			<span class="hsf-wizard-progress" id="hsf-wizard-progress"></span>
 		</div>
@@ -27,7 +27,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 	<?php // Floating support button + ticket modal — available on every step. ?>
 	<button type="button" class="hsf-help-fab" id="hsf-help-fab">
-		<span class="hsf-help-fab-ico">💬</span> <?php esc_html_e( 'Need help?', 'historification' ); ?>
+		<?php esc_html_e( 'Need help?', 'historification' ); ?>
 	</button>
 	<div class="hsf-help-modal" id="hsf-help-modal" hidden>
 		<div class="hsf-help-box">

@@ -28,7 +28,7 @@ class Historification_Dashboard {
 			'manage_options',
 			Historification_Settings::PARENT_SLUG,
 			array( $this, 'render_page' ),
-			'dashicons-megaphone',
+			'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2Ij48cGF0aCBmaWxsPSJibGFjayIgZD0iTTU4IDYxYTkgOSAwIDAgMSA5LTloMTZhOSA5IDAgMCAxIDkgOXYxMzRhOSA5IDAgMCAxLTkgOUg2N2E5IDkgMCAwIDEtOS05ek0xNjQgNjFhOSA5IDAgMCAxIDktOWgxNmE5IDkgMCAwIDEgOSA5djEzNGE5IDkgMCAwIDEtOSA5aC0xNmE5IDkgMCAwIDEtOS05ek0xMDQgOTR2NjhsNTItMzR6Ii8+PC9zdmc+',
 			26
 		);
 		add_submenu_page(
@@ -71,6 +71,11 @@ class Historification_Dashboard {
 			'fields'                 => 'ids',
 			'no_found_rows'          => true,
 			'update_post_term_cache' => false,
+			// Only content Historification made, matching the Articles page; a site's
+			// older posts are not part of the production numbers.
+			'meta_query'             => array(
+				array( 'key' => Historification_CPT::META_GENERATED, 'value' => '1' ),
+			),
 		) );
 
 		$networks = array( 'youtube', 'instagram', 'facebook' );

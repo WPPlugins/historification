@@ -164,7 +164,7 @@ class Historification_Ideas {
 			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'historification' ) ), 403 );
 		}
 		if ( ! $this->api->is_configured() ) {
-			wp_send_json_error( array( 'message' => __( 'Add your API key in Settings first.', 'historification' ) ) );
+			wp_send_json_error( array( 'message' => __( 'Please finish setup first: go to Historification > Setup.', 'historification' ) ) );
 		}
 
 		// Cap this batch to what's left in the month's article budget, so the button
@@ -193,7 +193,7 @@ class Historification_Ideas {
 
 		$ideas = isset( $result['ideas'] ) && is_array( $result['ideas'] ) ? $result['ideas'] : array();
 		if ( empty( $ideas ) ) {
-			wp_send_json_error( array( 'message' => __( 'The engine returned no ideas. Please try again.', 'historification' ) ) );
+			wp_send_json_error( array( 'message' => __( 'No ideas came back. Please try again.', 'historification' ) ) );
 		}
 
 		$titles = array();

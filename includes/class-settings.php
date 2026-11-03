@@ -175,7 +175,7 @@ class Historification_Settings {
 			if ( 'saved' === $notice ) {
 				$this->notice( __( 'Settings saved.', 'historification' ), 'success' );
 			} elseif ( 'profile_error' === $notice ) {
-				$this->notice( __( 'Settings saved locally, but the topic profile could not be synced to the backend. Check your API key.', 'historification' ), 'warning' );
+				$this->notice( __( 'Your settings were saved, but could not be sent to the Historification service. Please try again, or contact support if this continues.', 'historification' ), 'warning' );
 			}
 		}
 		// OAuth return notices (set by the backend callback redirect).

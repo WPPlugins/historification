@@ -375,7 +375,7 @@ class Historification_Generate {
 		$job_id  = isset( $_POST['job_id'] ) ? sanitize_text_field( wp_unslash( $_POST['job_id'] ) ) : '';
 		$kind    = isset( $_POST['kind'] ) ? sanitize_key( wp_unslash( $_POST['kind'] ) ) : 'job';
 		if ( '' === $job_id ) {
-			wp_send_json_error( array( 'message' => __( 'Missing job id.', 'historification' ) ) );
+			wp_send_json_error( array( 'message' => __( 'Something went wrong. Please refresh the page and try again.', 'historification' ) ) );
 		}
 		$result = $this->api->cancel_job( $job_id );
 		if ( is_wp_error( $result ) ) {
@@ -424,10 +424,10 @@ class Historification_Generate {
 	 */
 	public static function friendly_error( $code, $raw = '', $plain = false ) {
 		$messages = array(
-			'insufficient_quota'   => __( 'Your AI provider quota is used up. Add credit or upgrade your plan, then try again.', 'historification' ),
+			'insufficient_quota'   => __( 'Content generation is temporarily unavailable on our side. Please try again later, or contact support if this continues.', 'historification' ),
 			'rate_limited'         => __( 'Too many requests right now. Wait a minute and try again.', 'historification' ),
 			'rate_limit_exceeded'  => __( 'You’ve reached your plan’s monthly limit — it resets at the start of next month. Raise the plan for a higher allowance.', 'historification' ),
-			'provider_auth'        => __( 'The AI provider rejected the API key. Check your key in Settings.', 'historification' ),
+			'provider_auth'        => __( 'Content generation is temporarily unavailable on our side. Please try again later, or contact support if this continues.', 'historification' ),
 			'content_policy'       => __( 'The request was blocked by the AI provider’s content policy. Adjust the article or prompts and try again.', 'historification' ),
 			'provider_unavailable' => __( 'The AI provider is temporarily unavailable. Please try again shortly.', 'historification' ),
 			'account_disabled'     => __( 'This account is disabled. Please contact support.', 'historification' ),
@@ -811,7 +811,7 @@ class Historification_Generate {
 		$job_id  = isset( $_POST['job_id'] ) ? sanitize_text_field( wp_unslash( $_POST['job_id'] ) ) : '';
 		$kind    = isset( $_POST['kind'] ) ? sanitize_key( wp_unslash( $_POST['kind'] ) ) : '';
 		if ( '' === $job_id ) {
-			wp_send_json_error( array( 'message' => __( 'Missing job id.', 'historification' ) ) );
+			wp_send_json_error( array( 'message' => __( 'Something went wrong. Please refresh the page and try again.', 'historification' ) ) );
 		}
 
 		$job = $this->api->get_job( $job_id );
@@ -998,7 +998,7 @@ class Historification_Generate {
 				if ( $stale ) {
 					$this->set_active_job( $post_id, $kind, null );
 					$failed[ $kind ] = 'timeout';
-					Historification_CPT::log( $post_id, $component, __( 'Batch: job timed out (no response) — stopped.', 'historification' ) );
+					Historification_CPT::log( $post_id, $component, __( 'Batch: timed out with no response, so it was stopped.', 'historification' ) );
 				}
 				continue;
 			}
@@ -1006,13 +1006,13 @@ class Historification_Generate {
 			if ( 'succeeded' === $status ) {
 				$this->apply_result( $post_id, $kind, is_array( $job['result'] ?? null ) ? $job['result'] : array() );
 				$this->set_active_job( $post_id, $kind, null );
-				Historification_CPT::log( $post_id, $component, __( 'Batch: job finished — result applied.', 'historification' ) );
+				Historification_CPT::log( $post_id, $component, __( 'Batch: finished and saved to this article.', 'historification' ) );
 			} elseif ( 'failed' === $status ) {
 				$this->set_active_job( $post_id, $kind, null );
 				$failed[ $kind ] = 'failed';
 				Historification_CPT::log( $post_id, $component, sprintf(
 					/* translators: %s: error code */
-					__( 'Batch: job failed (%s).', 'historification' ),
+					__( 'Batch: failed (%s).', 'historification' ),
 					isset( $job['error_code'] ) ? $job['error_code'] : 'unknown'
 				) );
 			} elseif ( $stale ) {
@@ -1020,7 +1020,7 @@ class Historification_Generate {
 				// doesn't wait on it (and its slot) indefinitely.
 				$this->set_active_job( $post_id, $kind, null );
 				$failed[ $kind ] = 'timeout';
-				Historification_CPT::log( $post_id, $component, __( 'Batch: job timed out (still rendering) — stopped.', 'historification' ) );
+				Historification_CPT::log( $post_id, $component, __( 'Batch: timed out while still rendering, so it was stopped.', 'historification' ) );
 			}
 		}
 		return $failed;

@@ -165,12 +165,12 @@
 		root().html(
 			'<div class="hsf-step">' +
 			'<h1>Last step — create your account</h1>' +
-			'<p class="hsf-lead">Love your setup? Pick a plan and tell us who you are to finish. Free needs no card; paid plans check out securely with Stripe.</p>' +
+			'<p class="hsf-lead">Choose a plan and add your details to finish. The Free plan needs no card; paid plans use secure Stripe checkout.</p>' +
 			'<div class="hsf-plans">' + planCards + '</div>' +
 			'<div class="hsf-reg-fields">' +
 			'<label>Your name<input type="text" id="hsf-reg-name" value="' + esc(r.name || '') + '" placeholder="Jane Doe"></label>' +
 			'<label>Email<input type="email" id="hsf-reg-email" value="' + esc(r.email || HistorificationWizard.adminEmail || '') + '" placeholder="you@example.com"></label>' +
-			'<label>Business / publication<input type="text" id="hsf-reg-business" value="' + esc(r.business || HistorificationWizard.siteName || '') + '"></label>' +
+			'<label>Business name<input type="text" id="hsf-reg-business" value="' + esc(r.business || HistorificationWizard.siteName || '') + '"></label>' +
 			'<label>Country of operation<input type="text" id="hsf-reg-country" value="' + esc(r.country || '') + '" placeholder="United Kingdom"></label>' +
 			'</div>' +
 			'<label class="hsf-tos"><input type="checkbox" id="hsf-reg-tos"' + (r.tos ? ' checked' : '') + '> I agree to the ' +
@@ -180,7 +180,7 @@
 			'<div id="hsf-reg-err"></div>' +
 			faqPanel('Questions before you finish', [
 				['Is the Free plan really free?', 'Yes — no card needed. Design your style, see a sample, and publish up to 5 articles a month. Upgrade anytime.'],
-				['Why do you need my details?', 'So we know who our customers are and can support you properly. Your details are private and never shared.'],
+				['Why do you need my details?', 'So we can manage your account and support you properly. Our Privacy Policy explains how your details are used.'],
 				['What am I agreeing to?', 'Our <a href="' + esc(HistorificationWizard.termsUrl) + '" target="_blank" rel="noopener">Terms &amp; Conditions</a> — how the service works, billing, and your content rights. We record the date you accept.'],
 				['Can I change plans later?', 'Yes — from Settings, anytime. Upgrading from Free starts right away (you pay a part-month amount, then the full price on the 1st). Switching between paid plans, or downgrading, takes effect from the 1st of the following month.']
 			]) +
@@ -226,7 +226,7 @@
 			if (!res.success) {
 				var code = res.data && res.data.code;
 				if (code === 'price_not_configured') {
-					$('#hsf-reg-err').html(errBox('Paid plans are being finalised — please choose Free for now, or contact us and we’ll set up billing.'));
+					$('#hsf-reg-err').html(errBox('Paid plans aren’t available right now. Please choose Free for now, or contact support.'));
 				} else {
 					$('#hsf-reg-err').html(errBox((res.data && res.data.message) || 'Could not save your registration.'));
 				}
@@ -313,14 +313,14 @@
 	render.welcome = function () {
 		root().html(
 			'<div class="hsf-step hsf-center">' +
-			'<h1>' + esc('Let’s design your daily content') + '</h1>' +
-			'<p class="hsf-lead">Answer a few quick questions and we’ll show you a real sample — an article, images in <em>your</em> style, and a narrated video — before you publish anything.</p>' +
+			'<h1>' + esc('Tell your business’s story, every day') + '</h1>' +
+			'<p class="hsf-lead">Answer a few quick questions and we’ll show you a real sample drawn from the history of your business or industry: an article, images in <em>your</em> style and a narrated video. Nothing is published.</p>' +
 			'<p><button class="button button-primary button-hero" id="hsf-start">Get started</button></p>' +
 			'<p class="hsf-consent description">By clicking “Get started”, a free workspace is created for this site on the Historification service, and your site’s public details (title, tagline, pages and recent posts) are sent to it to draft your profile. ' +
 				'<a href="' + esc(HistorificationWizard.termsUrl) + '" target="_blank" rel="noopener">Terms</a> · ' +
 				'<a href="' + esc(HistorificationWizard.privacyUrl) + '" target="_blank" rel="noopener">Privacy</a></p>' +
-			faqPanel('New here? A few things to put your mind at ease', [
-				['Is this free?', 'Yes. Creating your account and everything in this setup is <strong>free</strong>, and you’ll see a real sample before paying anything. Paid plans later unlock the full daily pipeline (article + carousel + narrated video, published automatically).'],
+			faqPanel('Common questions', [
+				['Is this free?', 'Yes. Creating your account and everything in this setup is <strong>free</strong>, and you’ll see a real sample before paying anything. Paid plans add daily production: an article, image carousel and narrated video, published on your schedule.'],
 				['Will it publish anything without me?', '<strong>No.</strong> Nothing goes live during setup — you’re only <em>designing</em> your content. Publishing happens later, on a schedule you control, and you can review drafts first.'],
 				['What do I need to have ready?', 'Nothing. We read your site (or a short description) and draft everything for you — you just tweak what you like.'],
 				['How long does this take?', 'A few minutes. You can go <strong>back a step</strong> anytime with the Back button, and nothing is lost.'],
@@ -423,7 +423,7 @@
 		function faq(q, a) {
 			return '<details class="hsf-faq"><summary>' + esc(q) + '</summary><p>' + a + '</p></details>';
 		}
-		return '<details class="hsf-style-help"><summary>🎨 What does “style” mean? See examples &amp; FAQ</summary>' +
+		return '<details class="hsf-style-help"><summary>What does “style” mean? See examples and FAQ</summary>' +
 			'<p class="hsf-muted">Your style is the <strong>personality of everything we create for you</strong>: the look of your images and the voice of your articles. Here’s the <em>same lighthouse story</em> in three different styles:</p>' +
 			'<div class="hsf-style-exs">' + cards + '</div>' +
 			faq('What exactly does my style control?',
@@ -433,7 +433,7 @@
 			faq('Will this change my existing posts?',
 				'No. Your style only shapes <strong>new content Historification creates</strong>. Nothing you’ve already published is touched.') +
 			faq('Which option should I pick?',
-				'<strong>This blog</strong> if you already have posts you like — we’ll match them. <strong>Another site or brand</strong> if some other website has the feel you want. <strong>Start fresh</strong> if you’d rather build a look from scratch.') +
+				'<strong>This website</strong> if you already have posts you like — we’ll match them. <strong>Another site or brand</strong> if some other website has the feel you want. <strong>Start fresh</strong> if you’d rather build a look from scratch.') +
 			'</details>';
 	}
 
@@ -444,9 +444,9 @@
 			'<h2>Where should we learn your style from?</h2>' +
 			'<p class="hsf-muted">Your <strong>style</strong> is how your images look and how your articles sound — one consistent identity for everything we create. Pick where we should learn it from.</p>' +
 			'<div class="hsf-cards">' +
-			'<div class="hsf-card" data-mode="blog"><h3>📰 This blog</h3><p>We’ll read your existing posts, images and logo, and draft everything for you.</p></div>' +
-			'<div class="hsf-card" data-mode="url"><h3>🌐 Another site or brand</h3><p>Point us at a website you love (yours or a reference) and optionally a logo.</p></div>' +
-			'<div class="hsf-card" data-mode="fresh"><h3>✨ Start fresh</h3><p>New blog, blank canvas — we’ll build your Historification style from scratch.</p></div>' +
+			'<div class="hsf-card" data-mode="blog"><h3>This website</h3><p>We’ll read your existing posts, images and logo, and draft everything for you.</p></div>' +
+			'<div class="hsf-card" data-mode="url"><h3>Another site or brand</h3><p>Point us at a website you love (yours or a reference) and optionally a logo.</p></div>' +
+			'<div class="hsf-card" data-mode="fresh"><h3>Start fresh</h3><p>No content yet? We’ll build your style from a short description.</p></div>' +
 			'</div>' +
 			'<div id="hsf-source-extra"></div>' +
 			styleHelpHtml() +
@@ -468,7 +468,7 @@
 			} else {
 				$('#hsf-source-extra').html(
 					'<p class="hsf-muted">We’ll build your style from scratch — ready?</p>' +
-					'<p><label>One sentence on what it’s about <span class="hsf-muted">(optional)</span><br><input type="text" id="hsf-seed" class="regular-text" placeholder="e.g. vintage maps and the stories behind them"></label></p>' +
+					'<p><label>One sentence on what it’s about <span class="hsf-muted">(optional)</span><br><input type="text" id="hsf-seed" class="regular-text" placeholder="e.g. a family-run brewery, founded in 1892"></label></p>' +
 					'<p><button class="button button-primary" id="hsf-source-go">Continue</button></p>'
 				);
 				$('#hsf-source-go').on('click', function () { state.seed = $('#hsf-seed').val(); go('describe'); });
@@ -477,7 +477,7 @@
 	};
 
 	function startBlog() {
-		busy('Reading your blog — posts, images, logo…');
+		busy('Reading your website: posts, images and logo…');
 		ajax('historification_wizard_collect').done(function (res) {
 			if (!res.success) { go('source'); return; }
 			state.collected = res.data;
@@ -524,20 +524,20 @@
 		var prefill = state.draft ? state.draft.draft : '';
 		var intro = state.draft
 			? 'We drafted this from what we read — <strong>make it yours</strong>. Edit anything.'
-			: 'Describe your publication in your own words.';
+			: 'Describe your business in your own words.';
 		root().html(
 			'<div class="hsf-step">' +
-			'<h2>Tell us about your publication</h2>' +
+			'<h2>Tell us about your business</h2>' +
 			'<p class="hsf-muted">' + intro + '</p>' +
-			'<textarea id="hsf-describe" rows="8" class="large-text" placeholder="What is your site about? What slice of history should the content draw from? Who reads it, and how should it sound?">' + esc(prefill) + '</textarea>' +
-			'<p class="hsf-hint">Great descriptions cover: <em>what it is · the historical angle · the audience · the tone</em></p>' +
+			'<textarea id="hsf-describe" rows="8" class="large-text" placeholder="What does your business do? What history could your content draw on: your company, your industry, your region? Who are your customers, and how should it sound?">' + esc(prefill) + '</textarea>' +
+			'<p class="hsf-hint">Great descriptions cover: <em>what you do · the history behind it · your customers · your tone</em></p>' +
 			'<p>' +
 			(state.draft ? '<button class="button" id="hsf-redraft">Regenerate draft</button> ' : '') +
 			'<button class="button button-primary" id="hsf-describe-next">Continue</button>' +
 			'</p><div id="hsf-describe-err"></div>' +
 			faqPanel('Not sure what to write?', [
 				['What if I don’t know what to say?', 'We’ve drafted a starting point from your site — just edit it, or keep it as-is. There are no wrong answers, and you can refine everything later.'],
-				['How much detail should I add?', 'A few sentences is plenty: <strong>what it’s about</strong>, the historical angle, <strong>who reads it</strong>, and the tone you want.'],
+				['How much detail should I add?', 'A few sentences is plenty: <strong>what you do</strong>, the history behind it, <strong>who your customers are</strong> and the tone you want.'],
 				['Can I change this later?', 'Yes — your description shapes future content, and it stays editable in Settings anytime.']
 			]) +
 			'</div>'
@@ -548,7 +548,7 @@
 		$('#hsf-describe-next').on('click', function () {
 			var text = $('#hsf-describe').val().trim();
 			if (text.length < 20) {
-				$('#hsf-describe-err').html(errBox('Write at least a sentence or two so we can understand your publication.'));
+				$('#hsf-describe-err').html(errBox('Write at least a sentence or two so we can understand your business.'));
 				return;
 			}
 			// Unchanged draft → reuse its parsed fields; edited → re-parse.
@@ -570,8 +570,8 @@
 			'<div class="hsf-step">' +
 			'<h2>Did we get this right?</h2>' +
 			'<p class="hsf-muted">Fix anything that’s off — these guide every article, image and video.</p>' +
-			field('Brand / publication name', 'brand_name', state.profile.brand_name) +
-			field('Niche (subject + historical angle)', 'niche', state.profile.niche) +
+			field('Business or brand name', 'brand_name', state.profile.brand_name) +
+			field('Focus (your subject and its history)', 'niche', state.profile.niche) +
 			field('Audience', 'target_audience', state.profile.target_audience) +
 			field('Voice & tone', 'voice', state.profile.voice) +
 			'<p><button class="button button-primary" id="hsf-confirm-next">Looks right</button></p>' +
@@ -688,7 +688,7 @@
 	};
 
 	function runStyleTrio() {
-		busy('Designing three looks for your blog… <span id="hsf-busy-pct"></span>');
+		busy('Designing three looks for your brand… <span id="hsf-busy-pct"></span>');
 		ajax('historification_wizard_samples', {
 			niche: state.profile.niche,
 			style_seed: state.styleSeed,
@@ -761,7 +761,7 @@
 				'<p class="hsf-muted">Tap an adjustment to add or remove it, or edit the description — then preview.</p>' +
 				'<div class="hsf-chips">' + chips + '</div>' +
 				'<textarea id="hsf-style-recipe" rows="4" class="large-text">' + esc(state.styleOptions[picked].recipe) + '</textarea>' +
-				(left > 0 ? '<p><button class="button" id="hsf-style-refine">✨ Preview my tweaks</button></p>' : '') +
+				(left > 0 ? '<p><button class="button" id="hsf-style-refine">Preview my changes</button></p>' : '') +
 				'</div>';
 		}
 
@@ -772,7 +772,7 @@
 		root().html(
 			'<div class="hsf-step">' +
 			'<h2>Choose your image style</h2>' +
-			'<p class="hsf-muted">Every image we make follows this look. Here are three, tuned to your blog — pick the closest, then fine-tune it.</p>' +
+			'<p class="hsf-muted">Every image we make follows this look. Here are three, tuned to your brand. Pick the closest, then fine-tune it.</p>' +
 			'<div class="hsf-samples">' + cards + '</div>' +
 			'<p class="hsf-center">' + reroll + '</p>' +
 			'<div id="hsf-style-err"></div>' +
@@ -840,7 +840,7 @@
 			'<p class="hsf-muted">Pick a topic (or write your own) and watch it come to life in your style.</p>' +
 			(opts ? '<p><select id="hsf-topic-sel" class="large-text">' + opts + '</select></p>' : '') +
 			'<p><input type="text" id="hsf-topic" class="large-text" placeholder="Or type your own topic…" value="' + esc(state.topics[0] || '') + '"></p>' +
-			'<p><button class="button button-primary button-hero" id="hsf-make">✨ Create my sample</button></p>' +
+			'<p><button class="button button-primary button-hero" id="hsf-make">Create my sample</button></p>' +
 			'</div>'
 		);
 		$('#hsf-topic-sel').on('change', function () { $('#hsf-topic').val($(this).val()); });
@@ -863,7 +863,7 @@
 
 	function sampleWaitNote() {
 		return '<div class="hsf-spinner"></div>' +
-			'<p class="hsf-muted">⏳ This takes a few minutes — please keep this page open.</p>';
+			'<p class="hsf-muted">This takes a few minutes — please keep this page open.</p>';
 	}
 
 	function runFullSample(topic) {
@@ -937,7 +937,7 @@
 		}
 		var rules = (state.profile.guardrails || '').split('\n').map(function (l) { return l.trim(); }).filter(Boolean).join(', ');
 		var rows =
-			row('Publication', state.profile.brand_name) +
+			row('Business', state.profile.brand_name) +
 			row('Subject & angle', trunc(state.profile.niche, 160)) +
 			row('Audience', trunc(state.profile.target_audience, 140)) +
 			row('Voice & tone', trunc(state.profile.voice, 140)) +
@@ -951,7 +951,7 @@
 	render.reveal = function () {
 		var thumb = state.heroUrl || (state.carouselImages || [])[0] || '';
 		var html = '<div class="hsf-step">' +
-			'<h2>🎉 You’re all set — here’s your setup</h2>' +
+			'<h2>Your setup is ready</h2>' +
 			'<p class="hsf-muted">This is what every article, image and video will follow. Change anything later in Settings.</p>' +
 			summaryCard(thumb);
 
@@ -990,7 +990,7 @@
 		})).always(function () {
 			root().html(
 				'<div class="hsf-step hsf-center">' +
-				'<h1>You’re all set 🚀</h1>' +
+				'<h1>You’re all set</h1>' +
 				'<p class="hsf-lead">Your style, voice and editorial profile are saved. Every article, carousel and video will follow them from now on.</p>' +
 				'<p><a class="button button-primary button-hero" href="' + esc(HistorificationWizard.dashboardUrl) + '">Go to my dashboard</a></p>' +
 				'</div>'
