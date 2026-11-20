@@ -4,7 +4,7 @@ Tags: ai, social media, video, youtube, instagram
 Requires at least: 6.2
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 2.4.49
+Stable tag: 2.4.50
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -80,6 +80,10 @@ To produce and deliver your content, the backend in turn uses OpenAI (text, imag
 5. Go to Historification > Articles, generate your first ideas and create your content.
 
 == Changelog ==
+
+= 2.4.50 =
+* New: every Historification screen now has an entry in WordPress's own Help tab (top right), listing the few guide articles that answer what is on that screen, plus a link to the assistant.
+* The user guide can now be linked to article by article, so help links open the right answer instead of the top of the page.
 
 = 2.4.49 =
 * Fixed: an article could be marked as failed and stay that way even after the work finished — a finished, published article showing a red failure for ever. A problem is now judged from what the article is actually missing, so stale failures clear themselves.

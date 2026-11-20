@@ -16,6 +16,23 @@ class Historification_Support {
 
 	const PAGE_SLUG = 'historification-help';
 
+	/**
+	 * Which guide articles answer the questions each screen raises. Keys match
+	 * the 'key' on each article in admin/views/help-guide.php.
+	 *
+	 * The guide is thorough but it was only reachable by going looking for it.
+	 * Surfacing the relevant few in WordPress's own Help tab means the answer is
+	 * where a WordPress user already expects to find one — nothing new to learn.
+	 */
+	const SCREEN_HELP = array(
+		'historification-articles' => array( 'ideas', 'article', 'auto-build', 'schedule', 'stuck' ),
+		'historification-settings' => array( 'networks', 'schedule', 'plans', 'changing-plan', 'billing' ),
+		'historification-insights' => array( 'insights', 'matching', 'analytics-caveats' ),
+		'historification-wizard'   => array( 'setup-wizard', 'what-it-does' ),
+		'historification'          => array( 'what-it-does', 'finding-your-way', 'auto-build' ),
+		'post'                     => array( 'article', 'carousel', 'video', 'publishing', 'stuck' ),
+	);
+
 	/** @var Historification_Api_Client */
 	private $api;
 
@@ -30,6 +47,128 @@ class Historification_Support {
 		add_action( 'wp_ajax_historification_suggestion_vote', array( $this, 'ajax_suggestion_vote' ) );
 		add_action( 'wp_ajax_historification_billing_portal', array( $this, 'ajax_billing_portal' ) );
 		add_action( 'wp_ajax_historification_change_plan', array( $this, 'ajax_change_plan' ) );
+		// Answers in the place WordPress users already look for them.
+		add_action( 'current_screen', array( $this, 'add_help_tab' ) );
+	}
+
+	/**
+	 * A link that opens one guide article directly.
+	 *
+	 * @param string $key Article key (see SCREEN_HELP / help-guide.php).
+	 * @return string
+	 */
+	public static function guide_url( $key = '' ) {
+		$args = array( 'page' => self::PAGE_SLUG, 'tab' => 'guide' );
+		if ( $key ) {
+			$args['article'] = $key;
+		}
+		return add_query_arg( $args, admin_url( 'admin.php' ) );
+	}
+
+	/**
+	 * Human titles for the guide keys we link to. Kept here (rather than read
+	 * from the guide view) so the Help tab costs nothing to render.
+	 *
+	 * @return array<string,string>
+	 */
+	private static function guide_titles() {
+		return array(
+			'what-it-does'      => __( 'What Historification does', 'historification' ),
+			'finding-your-way'  => __( 'Finding your way around', 'historification' ),
+			'setup-wizard'      => __( 'The setup wizard', 'historification' ),
+			'ideas'             => __( 'Generating article ideas', 'historification' ),
+			'article'           => __( 'Writing an article', 'historification' ),
+			'carousel'          => __( 'The image carousel', 'historification' ),
+			'video'             => __( 'The narrated video', 'historification' ),
+			'networks'          => __( 'Connecting your networks', 'historification' ),
+			'publishing'        => __( 'Publishing a video', 'historification' ),
+			'schedule'          => __( 'The publishing schedule', 'historification' ),
+			'auto-build'        => __( 'Generate everything / auto-build', 'historification' ),
+			'insights'          => __( 'The Insights page', 'historification' ),
+			'matching'          => __( 'Matching posts to articles', 'historification' ),
+			'analytics-caveats' => __( 'Reach and analytics caveats', 'historification' ),
+			'plans'             => __( 'The plans', 'historification' ),
+			'changing-plan'     => __( 'Changing your plan', 'historification' ),
+			'billing'           => __( 'Managing or cancelling billing', 'historification' ),
+			'stuck'             => __( 'A carousel or video seems stuck', 'historification' ),
+		);
+	}
+
+	/**
+	 * Add a Historification tab to the Help panel at the top-right of our
+	 * screens (and the post editor), listing the guide articles that answer the
+	 * questions THAT screen raises, plus a way to ask a person.
+	 */
+	public function add_help_tab() {
+		$screen = get_current_screen();
+		if ( ! $screen || ! current_user_can( 'edit_posts' ) ) {
+			return;
+		}
+		// Already on the help page — the whole guide is right there.
+		if ( false !== strpos( (string) $screen->id, self::PAGE_SLUG ) ) {
+			return;
+		}
+
+		$keys = array();
+		foreach ( self::SCREEN_HELP as $needle => $articles ) {
+			if ( 'post' === $needle ) {
+				if ( 'post' === $screen->base
+					&& in_array( $screen->post_type, Historification_CPT::supported_types(), true ) ) {
+					$keys = $articles;
+				}
+				continue;
+			}
+			if ( false !== strpos( (string) $screen->id, $needle ) ) {
+				$keys = $articles;
+				// Keep looking: the more specific slugs contain the parent one,
+				// so a later match wins.
+			}
+		}
+		if ( ! $keys ) {
+			return;
+		}
+
+		$titles = self::guide_titles();
+		$items  = '';
+		foreach ( $keys as $key ) {
+			if ( empty( $titles[ $key ] ) ) {
+				continue;
+			}
+			$items .= sprintf(
+				'<li><a href="%s">%s</a></li>',
+				esc_url( self::guide_url( $key ) ),
+				esc_html( $titles[ $key ] )
+			);
+		}
+
+		$content = '<p>' . esc_html__( 'Short answers for what is on this screen:', 'historification' ) . '</p>'
+			. '<ul>' . $items . '</ul>'
+			. '<p>' . sprintf(
+				/* translators: 1: link to the full guide, 2: link to the assistant */
+				wp_kses(
+					__( 'Still stuck? Read the <a href="%1$s">full guide</a>, or <a href="%2$s">ask the assistant</a> — it answers in plain language and can open a support ticket for you.', 'historification' ),
+					array( 'a' => array( 'href' => array() ) )
+				),
+				esc_url( self::guide_url() ),
+				esc_url( add_query_arg(
+					array( 'page' => self::PAGE_SLUG, 'tab' => 'ask' ),
+					admin_url( 'admin.php' )
+				) )
+			) . '</p>';
+
+		$screen->add_help_tab( array(
+			'id'      => 'historification-help',
+			'title'   => __( 'Historification', 'historification' ),
+			'content' => $content,
+		) );
+		$screen->set_help_sidebar(
+			'<p><strong>' . esc_html__( 'Historification', 'historification' ) . '</strong></p>'
+			. '<p><a href="' . esc_url( self::guide_url() ) . '">' . esc_html__( 'User guide', 'historification' ) . '</a></p>'
+			. '<p><a href="' . esc_url( add_query_arg(
+				array( 'page' => self::PAGE_SLUG, 'tab' => 'tickets' ),
+				admin_url( 'admin.php' )
+			) ) . '">' . esc_html__( 'Contact support', 'historification' ) . '</a></p>'
+		);
 	}
 
 	public function register_menu() {

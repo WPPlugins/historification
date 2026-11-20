@@ -3,7 +3,7 @@
  * Plugin Name:       Historification
  * Plugin URI:        https://historification.net
  * Description:        Transform how your company communicates for the age of reels and shorts — AI article, image carousel and narrated short-form video, auto-published to YouTube, Instagram and Facebook. Powered by the Historification hosted backend.
- * Version:           2.4.49
+ * Version:           2.4.50
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Historification
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // No direct access.
 }
 
-define( 'HISTORIFICATION_VERSION', '2.4.49' );
+define( 'HISTORIFICATION_VERSION', '2.4.50' );
 define( 'HISTORIFICATION_FILE', __FILE__ );
 define( 'HISTORIFICATION_DIR', plugin_dir_path( __FILE__ ) );
 define( 'HISTORIFICATION_URL', plugin_dir_url( __FILE__ ) );
