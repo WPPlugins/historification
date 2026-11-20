@@ -4,7 +4,7 @@ Tags: ai, social media, video, youtube, instagram
 Requires at least: 6.2
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 2.4.48
+Stable tag: 2.4.49
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -80,6 +80,15 @@ To produce and deliver your content, the backend in turn uses OpenAI (text, imag
 5. Go to Historification > Articles, generate your first ideas and create your content.
 
 == Changelog ==
+
+= 2.4.49 =
+* Fixed: an article could be marked as failed and stay that way even after the work finished — a finished, published article showing a red failure for ever. A problem is now judged from what the article is actually missing, so stale failures clear themselves.
+* New: an article that fails now says so. A red warning and the reason appear on its row in the Articles list, with a "Try again" button; a notice appears across the plugin; and you get an email (at most one a day, switch it off in Settings).
+* Fixed: a content build that stopped part-way (a server timeout while making a video) could stay stuck for good. It now restarts itself, and the next step is booked before the work starts so a crash can no longer break the chain.
+* New: the Articles page always shows the build queue — how many articles are waiting, and a warning with a Resume button if it has stopped making progress.
+* New: your social analytics now refresh automatically once a day, so Social Insights stays up to date without pressing "Sync now". Turn it off under Settings > Features.
+* Article ideas are no longer steered towards postage stamps, whatever your site is about.
+* Removed a stray mention of another website from the slideshow help text.
 
 = 2.4.48 =
 * Fixed: "Generate everything" could write the same article more than once, using up extra articles from your monthly plan.

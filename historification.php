@@ -3,7 +3,7 @@
  * Plugin Name:       Historification
  * Plugin URI:        https://historification.net
  * Description:        Transform how your company communicates for the age of reels and shorts — AI article, image carousel and narrated short-form video, auto-published to YouTube, Instagram and Facebook. Powered by the Historification hosted backend.
- * Version:           2.4.48
+ * Version:           2.4.49
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Historification
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // No direct access.
 }
 
-define( 'HISTORIFICATION_VERSION', '2.4.48' );
+define( 'HISTORIFICATION_VERSION', '2.4.49' );
 define( 'HISTORIFICATION_FILE', __FILE__ );
 define( 'HISTORIFICATION_DIR', plugin_dir_path( __FILE__ ) );
 define( 'HISTORIFICATION_URL', plugin_dir_url( __FILE__ ) );
@@ -56,6 +56,8 @@ define( 'HISTORIFICATION_OPT_ARTICLE_REFERENCES', 'historification_article_refer
 define( 'HISTORIFICATION_OPT_SHORT_LINKS', 'historification_short_links' ); // legacy /a/<code> → target URL redirect map
 define( 'HISTORIFICATION_OPT_AUTO_SOCIAL', 'historification_auto_social' ); // auto-publish video to social when an article goes live
 define( 'HISTORIFICATION_OPT_AUTO_GENERATE', 'historification_auto_generate' ); // auto-build waiting drafts (article+carousel+video) on the 1st of each month
+define( 'HISTORIFICATION_OPT_AUTO_INSIGHTS', 'historification_auto_insights' ); // refresh social analytics once a day
+define( 'HISTORIFICATION_OPT_ERROR_EMAILS', 'historification_error_emails' );   // email the admin when articles fail
 define( 'HISTORIFICATION_CPT', 'hsf_article' );
 
 require_once HISTORIFICATION_DIR . 'includes/class-historification.php';

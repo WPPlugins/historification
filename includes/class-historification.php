@@ -274,7 +274,9 @@ final class Historification_Plugin {
 	 */
 	public static function deactivate() {
 		require_once HISTORIFICATION_DIR . 'includes/class-scheduler.php';
+		require_once HISTORIFICATION_DIR . 'includes/class-insights.php';
 		Historification_Scheduler::clear_schedule();
+		Historification_Insights::clear_daily_sync();
 		// Clear the batch-pipeline + monthly auto-build events too.
 		wp_clear_scheduled_hook( 'historification_pipeline_tick' );
 		wp_clear_scheduled_hook( 'historification_monthly_generate' );

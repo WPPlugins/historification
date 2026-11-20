@@ -24,6 +24,12 @@ class Historification_Pipeline {
 	const ERR_META = '_hsf_pipeline_err';
 	/** Option flag: set when a run halted because the monthly plan limit was hit. */
 	const LIMIT_FLAG = 'historification_pipeline_limit';
+
+	/** When the batch last made progress — lets the UI show a stalled queue. */
+	const PROGRESS_AT = 'historification_pipeline_progress_at';
+
+	/** Which set of failures the owner has already been emailed about. */
+	const NOTIFIED = 'historification_pipeline_notified';
 	/** WP-Cron fallback hook. */
 	const CRON = 'historification_pipeline_tick';
 	/** Monthly auto-build hook — fires on the 1st, builds any waiting drafts. */
@@ -38,9 +44,19 @@ class Historification_Pipeline {
 		add_action( self::MONTHLY_CRON, array( $this, 'run_monthly' ) );
 		add_action( 'admin_init', array( __CLASS__, 'seed_default' ), 5 );
 		add_action( 'admin_init', array( $this, 'maybe_schedule_monthly' ) );
+		// Watchdog: a batch must never be able to strand itself. Any admin page
+		// load and the hourly publishing sweep both re-arm a queue that has work
+		// left but no tick scheduled.
+		add_action( 'admin_init', array( $this, 'rearm_if_stalled' ) );
+		add_action( Historification_Scheduler::ACTION, array( $this, 'rearm_if_stalled' ) );
 		add_action( 'wp_ajax_historification_generate_all', array( $this, 'ajax_generate_all' ) );
 		add_action( 'wp_ajax_historification_pipeline_tick', array( $this, 'ajax_tick' ) );
 		add_action( 'wp_ajax_historification_pipeline_stop', array( $this, 'ajax_stop' ) );
+		add_action( 'admin_post_historification_pipeline_resume', array( $this, 'handle_resume' ) );
+		add_action( 'admin_post_historification_pipeline_retry', array( $this, 'handle_retry' ) );
+		// Tell the owner something broke — on screen, and by email once a day.
+		add_action( 'admin_notices', array( $this, 'failure_notice' ) );
+		add_action( Historification_Scheduler::ACTION, array( $this, 'maybe_email_failures' ) );
 	}
 
 	// ── Monthly auto-build (opt-in) ─────────────────────────────────────────────
@@ -257,8 +273,11 @@ class Historification_Pipeline {
 			update_post_meta( $id, self::META, 'queued' );
 			$n++;
 		}
-		if ( $n && ! wp_next_scheduled( self::CRON ) ) {
-			wp_schedule_single_event( time() + 30, self::CRON );
+		if ( $n ) {
+			update_option( self::PROGRESS_AT, time(), false );
+			if ( ! wp_next_scheduled( self::CRON ) ) {
+				wp_schedule_single_event( time() + 30, self::CRON );
+			}
 		}
 		return $n;
 	}
@@ -429,12 +448,18 @@ class Historification_Pipeline {
 		foreach ( $ids as $id ) {
 			$flag = get_post_meta( $id, self::META, true );
 			if ( 'error' === $flag ) {
+				// error_for() re-checks the article and clears the flag if the work
+				// actually finished, so a completed article never shows as failed.
+				$why = self::error_for( $id );
+				if ( '' === $why ) {
+					continue;
+				}
 				$errors++;
 				$items[] = array(
 					'id'       => $id,
 					'title'    => get_the_title( $id ),
 					'step'     => 'error',
-					'error'    => (string) get_post_meta( $id, self::ERR_META, true ),
+					'error'    => $why,
 					'edit_url' => get_edit_post_link( $id, 'raw' ),
 				);
 				continue;
@@ -467,11 +492,285 @@ class Historification_Pipeline {
 
 	// ── Entry points ───────────────────────────────────────────────────────────
 
+	/**
+	 * The recurring batch step.
+	 *
+	 * The next run is booked BEFORE the work starts, not after. Generating a
+	 * video can outlive the request (PHP timeout, memory, a fatal), and when the
+	 * follow-up was only scheduled afterwards a single dead request broke the
+	 * chain for good: the posts stayed queued and nothing ever ticked them again.
+	 * Booking first means the worst case is one wasted pass, never a stuck queue.
+	 */
 	public function cron_tick() {
-		$p = $this->tick();
-		if ( (int) $p['remaining'] > 0 && ! wp_next_scheduled( self::CRON ) ) {
+		if ( ! wp_next_scheduled( self::CRON ) && $this->has_pending_work() ) {
 			wp_schedule_single_event( time() + 60, self::CRON );
 		}
+		$p = $this->tick();
+		$this->sync_next_tick( (int) $p['remaining'] > 0 );
+	}
+
+	/**
+	 * Keep the scheduled tick in step with whether work remains: book one when
+	 * there is work and none is pending, drop it when the queue is empty.
+	 *
+	 * @param bool $work_remains Whether the batch still has anything to do.
+	 */
+	private function sync_next_tick( $work_remains ) {
+		$next = wp_next_scheduled( self::CRON );
+		if ( $work_remains ) {
+			if ( ! $next ) {
+				wp_schedule_single_event( time() + 60, self::CRON );
+			}
+			update_option( self::PROGRESS_AT, time(), false );
+			return;
+		}
+		if ( $next ) {
+			wp_unschedule_event( $next, self::CRON );
+		}
+		delete_option( self::PROGRESS_AT );
+	}
+
+	/** @return bool Whether any queued post still has work left (errors excluded). */
+	public function has_pending_work() {
+		foreach ( $this->queued_ids() as $id ) {
+			if ( 'error' !== get_post_meta( $id, self::META, true ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Watchdog: if posts are queued but nothing is scheduled to process them, the
+	 * chain died somewhere. Start it again. Cheap to call often — it only looks
+	 * at the scheduler and the queue, and does nothing in the normal case.
+	 */
+	public function rearm_if_stalled() {
+		if ( wp_next_scheduled( self::CRON ) ) {
+			return;
+		}
+		if ( get_option( self::LIMIT_FLAG, 0 ) ) {
+			return; // Deliberately halted for the month, not stalled.
+		}
+		if ( ! $this->has_pending_work() ) {
+			return;
+		}
+		wp_schedule_single_event( time() + 30, self::CRON );
+	}
+
+	/**
+	 * How long a queued batch has gone without progress, in seconds, or 0 when
+	 * there is no batch. Used by the Articles page to say so out loud.
+	 *
+	 * @return int
+	 */
+	public static function stalled_for() {
+		$since = (int) get_option( self::PROGRESS_AT, 0 );
+		return $since ? max( 0, time() - $since ) : 0;
+	}
+
+	/**
+	 * A dismissible warning on every Historification screen when articles have
+	 * stopped with a problem, so a failure is never something you have to go
+	 * looking for.
+	 */
+	public function failure_notice() {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		$on_ours = $screen && (
+			false !== strpos( (string) $screen->id, 'historification' )
+			|| in_array( $screen->post_type, Historification_CPT::supported_types(), true )
+		);
+		if ( ! $on_ours || ! current_user_can( 'edit_posts' ) ) {
+			return;
+		}
+		$ids = self::failed_ids();
+		if ( ! $ids ) {
+			return;
+		}
+		$url = admin_url( 'admin.php?page=' . Historification_Articles::PAGE_SLUG );
+		printf(
+			'<div class="notice notice-warning is-dismissible"><p><strong>%s</strong> %s</p></div>',
+			esc_html( sprintf(
+				/* translators: %d: number of articles that failed */
+				_n( '%d article stopped with a problem.', '%d articles stopped with a problem.', count( $ids ), 'historification' ),
+				count( $ids )
+			) ),
+			wp_kses(
+				sprintf(
+					/* translators: %s: link to the Articles page */
+					__( 'Nothing is lost — open <a href="%s">Articles</a> to see what happened and press “Try again”.', 'historification' ),
+					esc_url( $url )
+				),
+				array( 'a' => array( 'href' => array() ) )
+			)
+		);
+	}
+
+	/**
+	 * Email the site owner when articles have failed, at most once a day and
+	 * only when the set of failures has changed — so a problem reaches them even
+	 * if they never open wp-admin, without becoming a daily nag.
+	 */
+	public function maybe_email_failures() {
+		if ( '0' === get_option( HISTORIFICATION_OPT_ERROR_EMAILS, '1' ) ) {
+			return;
+		}
+		$ids = self::failed_ids();
+		if ( ! $ids ) {
+			delete_option( self::NOTIFIED );
+			return;
+		}
+		sort( $ids );
+		$signature = md5( implode( ',', $ids ) );
+		$last      = (array) get_option( self::NOTIFIED, array() );
+		if ( isset( $last['sig'] ) && $last['sig'] === $signature ) {
+			return; // Same failures as last time — already reported.
+		}
+
+		$lines = array();
+		foreach ( array_slice( $ids, 0, 20 ) as $id ) {
+			$lines[] = sprintf( '- %s: %s', get_the_title( $id ), self::error_for( $id ) );
+		}
+		$body = sprintf(
+			/* translators: 1: number of articles, 2: site name, 3: list of articles, 4: Articles page URL */
+			__( "%1\$d of your Historification articles stopped before they were finished on %2\$s.
+
+%3\$s
+
+Nothing is lost. Open the Articles page and press \"Try again\" on each one:
+%4\$s
+
+You can turn these emails off in Historification > Settings > Features.", 'historification' ),
+			count( $ids ),
+			get_bloginfo( 'name' ),
+			implode( "\n", $lines ),
+			admin_url( 'admin.php?page=' . Historification_Articles::PAGE_SLUG )
+		);
+		wp_mail(
+			get_option( 'admin_email' ),
+			sprintf(
+				/* translators: %s: site name */
+				__( 'Historification: some articles need your attention on %s', 'historification' ),
+				get_bloginfo( 'name' )
+			),
+			$body
+		);
+		update_option( self::NOTIFIED, array( 'sig' => $signature, 'at' => time() ), false );
+	}
+
+	/**
+	 * The problem to show for one article, or '' when there is nothing to show.
+	 *
+	 * A recorded failure is only believed when the thing it was producing is
+	 * still missing. Generation jobs that look hung (a slow video, a timed-out
+	 * request) frequently finish moments later, and the old flag was written
+	 * once and never revisited — so a complete, published article could carry a
+	 * scary red failure for ever. Checking the article's real state makes the
+	 * warning trustworthy, which is the only thing that makes it worth showing.
+	 *
+	 * Stale flags are cleared as they are found, so the state heals itself
+	 * wherever anyone looks.
+	 */
+	public static function error_for( $post_id ) {
+		if ( 'error' !== get_post_meta( $post_id, self::META, true ) ) {
+			return '';
+		}
+		if ( Historification_CPT::is_ready( $post_id ) ) {
+			self::clear_error( $post_id );
+			return '';
+		}
+		$msg = (string) get_post_meta( $post_id, self::ERR_META, true );
+		return $msg ? $msg : __( 'Something went wrong while building this article.', 'historification' );
+	}
+
+	/**
+	 * Drop a failure record. Used when the work turned out to have finished, and
+	 * when the owner asks to try again.
+	 */
+	public static function clear_error( $post_id ) {
+		delete_post_meta( $post_id, self::ERR_META );
+		delete_post_meta( $post_id, self::META );
+	}
+
+	/**
+	 * Articles that really are unfinished and really did stop, newest first.
+	 * Everything that reports a problem — the row badge, the admin notice and
+	 * the email — counts from this one list, so they can never disagree.
+	 *
+	 * @return int[]
+	 */
+	public static function failed_ids() {
+		$ids = get_posts( array(
+			'post_type'        => Historification_CPT::supported_types(),
+			'post_status'      => array( 'draft', 'pending', 'future', 'private', 'publish' ),
+			'meta_key'         => self::META, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+			'meta_value'       => 'error', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+			'fields'           => 'ids',
+			'numberposts'      => -1,
+			'no_found_rows'    => true,
+			'suppress_filters' => false,
+		) );
+		$real = array();
+		foreach ( (array) $ids as $id ) {
+			// error_for() clears anything that has since completed.
+			if ( '' !== self::error_for( (int) $id ) ) {
+				$real[] = (int) $id;
+			}
+		}
+		return $real;
+	}
+
+	/** A nonce-protected "try this article again" link. */
+	public static function retry_url( $post_id ) {
+		return wp_nonce_url(
+			admin_url( 'admin-post.php?action=historification_pipeline_retry&post=' . (int) $post_id ),
+			'historification_pipeline_retry_' . (int) $post_id
+		);
+	}
+
+	/**
+	 * Retry one failed article: clear the failure and put it back in the queue.
+	 * Deliberately manual — an automatic retry of a failing step would keep
+	 * charging the client's credits in a loop.
+	 */
+	public function handle_retry() {
+		$post_id = isset( $_GET['post'] ) ? (int) $_GET['post'] : 0;
+		if ( ! $post_id || ! current_user_can( 'edit_post', $post_id ) ) {
+			wp_die( esc_html__( 'You are not allowed to do this.', 'historification' ) );
+		}
+		check_admin_referer( 'historification_pipeline_retry_' . $post_id );
+		delete_post_meta( $post_id, self::ERR_META );
+		delete_post_meta( $post_id, Historification_CPT::META_ACTIVE_JOBS );
+		update_post_meta( $post_id, self::META, 'queued' );
+		update_option( self::PROGRESS_AT, time(), false );
+		if ( ! wp_next_scheduled( self::CRON ) ) {
+			wp_schedule_single_event( time() + 15, self::CRON );
+		}
+		wp_safe_redirect( add_query_arg(
+			'hsf_retried', 1,
+			admin_url( 'admin.php?page=' . Historification_Articles::PAGE_SLUG )
+		) );
+		exit;
+	}
+
+	/**
+	 * "Resume" on the Articles page: run a tick now and make sure the chain is
+	 * armed again. Safe to press at any time — queued posts are picked up where
+	 * they stopped, and anything already finished is skipped.
+	 */
+	public function handle_resume() {
+		if ( ! current_user_can( 'edit_posts' ) ) {
+			wp_die( esc_html__( 'You are not allowed to do this.', 'historification' ) );
+		}
+		check_admin_referer( 'historification_pipeline_resume' );
+		delete_option( self::LIMIT_FLAG );
+		$p = $this->tick();
+		$this->sync_next_tick( (int) $p['remaining'] > 0 );
+		wp_safe_redirect( add_query_arg(
+			'hsf_resumed', 1,
+			admin_url( 'admin.php?page=' . Historification_Articles::PAGE_SLUG )
+		) );
+		exit;
 	}
 
 	public function ajax_generate_all() {

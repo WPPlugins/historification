@@ -258,6 +258,38 @@ $hsf_tabs = array(
 						</td>
 					</tr>
 					<tr>
+						<th scope="row"><?php esc_html_e( 'Email me when something fails', 'historification' ); ?></th>
+						<td>
+							<label>
+								<input name="hsf_error_emails_enabled" type="checkbox" value="1"
+									<?php checked( '0' !== get_option( HISTORIFICATION_OPT_ERROR_EMAILS, '1' ) ); ?> />
+								<?php esc_html_e( 'Email me if an article stops before it is finished (recommended — on by default)', 'historification' ); ?>
+							</label>
+							<p class="description">
+								<?php
+								printf(
+									/* translators: %s: the site admin email address */
+									esc_html__( 'Sent to %s, at most once a day and only when something new has gone wrong. Failed articles are also flagged on the Articles page with a “Try again” button.', 'historification' ),
+									esc_html( get_option( 'admin_email' ) )
+								);
+								?>
+							</p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Daily analytics refresh', 'historification' ); ?></th>
+						<td>
+							<label>
+								<input name="hsf_auto_insights_enabled" type="checkbox" value="1"
+									<?php checked( Historification_Insights::auto_sync_enabled() ); ?> />
+								<?php esc_html_e( 'Refresh your social analytics automatically once a day (recommended — on by default)', 'historification' ); ?>
+							</label>
+							<p class="description">
+								<?php esc_html_e( 'Once a day, views, likes, comments and follower counts are pulled from every connected network, so Social Insights is up to date without you pressing “Sync now”. Networks you have not connected are skipped, and one network failing never stops the others. It costs no credits.', 'historification' ); ?>
+							</p>
+						</td>
+					</tr>
+					<tr>
 						<th scope="row"><?php esc_html_e( 'Real photos in articles', 'historification' ); ?></th>
 						<td>
 							<label>

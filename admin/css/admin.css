@@ -694,6 +694,27 @@
 .hsf-dash-cta { display: flex; align-items: center; gap: 12px; }
 .hsf-dash-cta .description { margin: 0; }
 
+/* A failed article, called out on its own row in the Articles list. */
+.hsf-row-error {
+	display: flex;
+	align-items: flex-start;
+	gap: 4px;
+	margin-top: 6px;
+	font-size: 12px;
+	line-height: 1.4;
+	color: #8a2020;
+}
+.hsf-row-error .dashicons { font-size: 16px; width: 16px; height: 16px; color: #d63638; flex: none; }
+.hsf-row-error-msg { flex: 1 1 auto; }
+.hsf-row-retry { white-space: nowrap; font-weight: 600; }
+
+/* Build-queue banner when a run has stalled — amber, not alarming red. */
+.hsf-articles-note.hsf-queue-stalled {
+	background: #fff8e5;
+	border-left-color: #dba617;
+}
+.hsf-articles-note.hsf-queue-stalled .dashicons { color: #996800; }
+
 /* "Add real stamp images" switch beside the Generate-article button. */
 .hsf-article-actions {
 	display: flex;

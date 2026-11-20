@@ -71,6 +71,14 @@ class Historification_Settings {
 		update_option( HISTORIFICATION_OPT_ARTICLE_IMAGES, ! empty( $_POST['hsf_article_images_enabled'] ) ? '1' : '0' );
 		update_option( HISTORIFICATION_OPT_AUTO_SOCIAL, ! empty( $_POST['hsf_auto_social_enabled'] ) ? '1' : '0' );
 		update_option( HISTORIFICATION_OPT_AUTO_GENERATE, ! empty( $_POST['hsf_auto_generate_enabled'] ) ? '1' : '0' );
+		update_option( HISTORIFICATION_OPT_AUTO_INSIGHTS, ! empty( $_POST['hsf_auto_insights_enabled'] ) ? '1' : '0' );
+		update_option( HISTORIFICATION_OPT_ERROR_EMAILS, ! empty( $_POST['hsf_error_emails_enabled'] ) ? '1' : '0' );
+		// Register or drop the daily analytics job to match the setting straight away.
+		if ( empty( $_POST['hsf_auto_insights_enabled'] ) ) {
+			Historification_Insights::clear_daily_sync();
+		} else {
+			historification()->insights->ensure_daily_sync_scheduled();
+		}
 		// Schedule (or clear) the 1st-of-month auto-build to match the toggle.
 		if ( historification()->pipeline ) {
 			historification()->pipeline->maybe_schedule_monthly();

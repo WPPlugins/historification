@@ -67,6 +67,60 @@ $base_url = admin_url( 'admin.php?page=' . Historification_Articles::PAGE_SLUG )
 
 	<?php include HISTORIFICATION_DIR . 'admin/views/partial-automation.php'; ?>
 
+	<?php
+	// The build queue, shown on EVERY tab and whether or not a browser tab is
+	// open. Before this, a batch that stopped was invisible: the posts sat as
+	// drafts with nothing to say why. Now the queue states its own size, when it
+	// last moved, and offers a way to start it again.
+	$hsf_queue   = historification()->pipeline->progress();
+	$hsf_pending = (int) $hsf_queue['remaining'];
+	$hsf_idle    = Historification_Pipeline::stalled_for();
+	// Nothing has moved for 20 minutes: treat the run as stalled rather than busy.
+	$hsf_stalled = ( $hsf_pending > 0 && $hsf_idle > 20 * MINUTE_IN_SECONDS );
+	?>
+	<?php if ( $hsf_pending > 0 ) : ?>
+		<div class="hsf-articles-note<?php echo $hsf_stalled ? ' hsf-queue-stalled' : ''; ?>">
+			<span class="dashicons <?php echo $hsf_stalled ? 'dashicons-warning' : 'dashicons-update'; ?>"></span>
+			<span>
+				<?php
+				printf(
+					/* translators: 1: number of articles waiting, 2: number being built now */
+					esc_html( _n(
+						'Build queue: %1$d article waiting (%2$d being built now).',
+						'Build queue: %1$d articles waiting (%2$d being built now).',
+						$hsf_pending,
+						'historification'
+					) ),
+					(int) $hsf_pending,
+					(int) $hsf_queue['working']
+				);
+				if ( $hsf_stalled ) {
+					echo '<br><strong>';
+					printf(
+						/* translators: %s: human time difference, e.g. "2 days" */
+						esc_html__( 'No progress for %s — the run seems to have stopped. It restarts itself automatically, or you can start it now.', 'historification' ),
+						esc_html( human_time_diff( time() - $hsf_idle, time() ) )
+					);
+					echo '</strong> ';
+					printf(
+						'<a class="button button-small" href="%s">%s</a>',
+						esc_url( wp_nonce_url(
+							admin_url( 'admin-post.php?action=historification_pipeline_resume' ),
+							'historification_pipeline_resume'
+						) ),
+						esc_html__( 'Resume now', 'historification' )
+					);
+				}
+				?>
+			</span>
+		</div>
+	<?php endif; ?>
+	<?php if ( ! empty( $_GET['hsf_resumed'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended ?>
+		<div class="notice notice-success is-dismissible"><p>
+			<?php esc_html_e( 'Build restarted. It carries on in the background — reload in a minute to see progress.', 'historification' ); ?>
+		</p></div>
+	<?php endif; ?>
+
 	<div class="hsf-articles-note">
 		<span class="dashicons dashicons-calendar-alt"></span>
 		<span>
@@ -168,6 +222,10 @@ $base_url = admin_url( 'admin.php?page=' . Historification_Articles::PAGE_SLUG )
 				$active_jobs  = is_array( $active_jobs ) ? $active_jobs : array();
 				$carousel_job = isset( $active_jobs['carousel']['job_id'] ) ? (string) $active_jobs['carousel']['job_id'] : '';
 				$video_job    = isset( $active_jobs['narrated_video']['job_id'] ) ? (string) $active_jobs['narrated_video']['job_id'] : '';
+				// Anything that went wrong while building this article. Shown on the
+				// row itself: a failure used to be invisible here, so a stopped
+				// article looked exactly like one that had simply not started.
+				$row_error    = Historification_Pipeline::error_for( $p->ID );
 				?>
 				<tr>
 					<td class="check-column">
@@ -178,7 +236,16 @@ $base_url = admin_url( 'admin.php?page=' . Historification_Articles::PAGE_SLUG )
 					<td>
 						<strong><a href="<?php echo esc_url( $edit_link ); ?>"><?php echo esc_html( $p->post_title ? $p->post_title : __( '(no title)', 'historification' ) ); ?></a></strong>
 					</td>
-					<td><span class="hsf-status hsf-status-<?php echo esc_attr( $p->post_status ); ?>"><?php echo esc_html( $status_name ); ?></span></td>
+					<td>
+						<span class="hsf-status hsf-status-<?php echo esc_attr( $p->post_status ); ?>"><?php echo esc_html( $status_name ); ?></span>
+						<?php if ( $row_error ) : ?>
+							<div class="hsf-row-error">
+								<span class="dashicons dashicons-warning" aria-hidden="true"></span>
+								<span class="hsf-row-error-msg"><?php echo esc_html( $row_error ); ?></span>
+								<a class="hsf-row-retry" href="<?php echo esc_url( Historification_Pipeline::retry_url( $p->ID ) ); ?>"><?php esc_html_e( 'Try again', 'historification' ); ?></a>
+							</div>
+						<?php endif; ?>
+					</td>
 					<td>
 						<?php if ( $carousel_job && ! $media['full'] ) : ?>
 							<span class="hsf-cell hsf-cell-working hsf-job"

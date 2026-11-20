@@ -501,7 +501,7 @@ function historification_render_log_data( $component, $entries ) {
 				<p><?php esc_html_e( 'The "Visual Summary — Article in Motion" player turns the 10 carousel images into an animated slideshow on the public article page: each image slowly pans and zooms (the "Ken Burns" effect), cross-fading to the next every 8 seconds, with the punchline captions, a slide counter, a progress bar and a pause control. It requires the complete set of 10 images — partial carousels never show it.', 'historification' ); ?></p>
 
 				<h4><?php esc_html_e( 'Where it appears by default', 'historification' ); ?></h4>
-				<p><?php esc_html_e( 'It is placed automatically next to the LAST section of the article (usually the conclusion), floated to the right so the text wraps around it — the same placement the original Obelisk site used. If the article has no section headings, it appears centered at the end. On phones it always centers above the closing text.', 'historification' ); ?></p>
+				<p><?php esc_html_e( 'It is placed automatically next to the LAST section of the article (usually the conclusion), floated to the right so the text wraps around it. If the article has no section headings, it appears centered at the end. On phones it always centers above the closing text.', 'historification' ); ?></p>
 				<svg viewBox="0 0 460 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Default placement diagram">
 					<rect x="10" y="10" width="280" height="180" rx="6" fill="#f6f7f7" stroke="#dcdcde"/>
 					<rect x="25" y="25" width="180" height="10" rx="3" fill="#c3c4c7"/>

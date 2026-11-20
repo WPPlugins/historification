@@ -413,7 +413,7 @@ msgid "The import failed."
 msgstr ""
 
 #: admin/views/insights.php:118
-msgid "See which articles drive the most views and engagement across social. Instagram and YouTube sync automatically from the connected accounts; Facebook is imported from the Business-Suite “Content” export (Meta’s API no longer exposes per-post reach). Every post is matched back to the article that produced it via the obelisk-stamps.com/a/… link in its caption."
+msgid "See which articles drive the most views and engagement across social. Instagram, Facebook and YouTube sync automatically from the connected accounts. Every post is matched back to the article that produced it via the %s/a/… link in its caption."
 msgstr ""
 
 #: admin/views/insights.php:125
@@ -843,7 +843,7 @@ msgid "Where it appears by default"
 msgstr ""
 
 #: admin/views/metabox-generate.php:446
-msgid "It is placed automatically next to the LAST section of the article (usually the conclusion), floated to the right so the text wraps around it — the same placement the original Obelisk site used. If the article has no section headings, it appears centered at the end. On phones it always centers above the closing text."
+msgid "It is placed automatically next to the LAST section of the article (usually the conclusion), floated to the right so the text wraps around it. If the article has no section headings, it appears centered at the end. On phones it always centers above the closing text."
 msgstr ""
 
 #: admin/views/metabox-generate.php:460

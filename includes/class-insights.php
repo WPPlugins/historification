@@ -34,6 +34,9 @@ class Historification_Insights {
 	const OPT_DB_VER   = 'historification_insights_db';
 	const IMPORT_ACTION = 'historification_import_insights';
 	const REMATCH_ACTION = 'historification_rematch_insights';
+	/** Recurring job that refreshes every connected network once a day. */
+	const DAILY_ACTION = 'historification_daily_insights_sync';
+
 	const SYNC_IG_ACTION = 'historification_sync_instagram';
 	const SYNC_FB_ACTION = 'historification_sync_facebook';
 	const SYNC_YT_ACTION = 'historification_sync_youtube';
@@ -81,6 +84,9 @@ class Historification_Insights {
 		add_action( 'admin_post_' . self::SYNC_IG_ACTION, array( $this, 'handle_sync_instagram' ) );
 		add_action( 'admin_post_' . self::SYNC_FB_ACTION, array( $this, 'handle_sync_facebook' ) );
 		add_action( 'admin_post_' . self::SYNC_YT_ACTION, array( $this, 'handle_sync_youtube' ) );
+		// Once-a-day automatic refresh of all three networks.
+		add_action( 'init', array( $this, 'ensure_daily_sync_scheduled' ) );
+		add_action( self::DAILY_ACTION, array( $this, 'run_daily_sync' ) );
 		add_action( 'wp_ajax_historification_match_insight', array( $this, 'ajax_match_insight' ) );
 		add_action( 'admin_post_' . self::AUTOMATCH_ACTION, array( $this, 'handle_automatch' ) );
 	}
@@ -395,6 +401,24 @@ class Historification_Insights {
 		// Land on the combined "All" view so the summed totals are visible.
 		$redirect = admin_url( 'admin.php?page=' . self::PAGE_SLUG );
 
+		$result = $this->sync_instagram_now();
+		if ( is_wp_error( $result ) ) {
+			set_transient( 'historification_insights_import_' . get_current_user_id(), array( 'ig_error' => $result->get_error_message() ), 60 );
+			wp_safe_redirect( add_query_arg( 'hsf_ig_err', 1, $redirect ) );
+			exit;
+		}
+		set_transient( 'historification_insights_import_' . get_current_user_id(), $result, 60 );
+		wp_safe_redirect( add_query_arg( 'hsf_ig_synced', 1, $redirect ) );
+		exit;
+	}
+
+	/**
+	 * Pull Instagram insights and store them. Shared by the "Sync now" button and
+	 * the daily job, so a scheduled sync does exactly what a click does.
+	 *
+	 * @return array|WP_Error Summary on success.
+	 */
+	public function sync_instagram_now() {
 		$resp = historification()->api->insights_instagram( 300 );
 		if ( is_wp_error( $resp ) ) {
 			$msg  = $resp->get_error_message();
@@ -404,9 +428,7 @@ class Historification_Insights {
 			if ( is_array( $data ) && ! empty( $data['details']['granted_scopes'] ) ) {
 				$msg .= ' [token scopes: ' . implode( ', ', array_map( 'sanitize_text_field', (array) $data['details']['granted_scopes'] ) ) . ']';
 			}
-			set_transient( 'historification_insights_import_' . get_current_user_id(), array( 'ig_error' => $msg ), 60 );
-			wp_safe_redirect( add_query_arg( 'hsf_ig_err', 1, $redirect ) );
-			exit;
+			return new WP_Error( $resp->get_error_code(), $msg, $data );
 		}
 
 		// Account-level follower count (not per-post) — store it so the tile + card
@@ -430,10 +452,7 @@ class Historification_Insights {
 		}
 
 		update_option( 'historification_ig_synced_at', time(), false );
-		$summary = array( 'ig_synced' => $imported, 'matched' => $matched, 'unmatched' => $imported - $matched );
-		set_transient( 'historification_insights_import_' . get_current_user_id(), $summary, 60 );
-		wp_safe_redirect( add_query_arg( 'hsf_ig_synced', 1, $redirect ) );
-		exit;
+		return array( 'ig_synced' => $imported, 'matched' => $matched, 'unmatched' => $imported - $matched );
 	}
 
 	/**
@@ -498,6 +517,24 @@ class Historification_Insights {
 		// Land on the combined "All" view so the summed totals are visible.
 		$redirect = admin_url( 'admin.php?page=' . self::PAGE_SLUG );
 
+		$result = $this->sync_facebook_now();
+		if ( is_wp_error( $result ) ) {
+			set_transient( 'historification_insights_import_' . get_current_user_id(), array( 'fb_error' => $result->get_error_message() ), 60 );
+			wp_safe_redirect( add_query_arg( 'hsf_fb_err', 1, $redirect ) );
+			exit;
+		}
+		set_transient( 'historification_insights_import_' . get_current_user_id(), $result, 60 );
+		wp_safe_redirect( add_query_arg( 'hsf_fb_synced', 1, $redirect ) );
+		exit;
+	}
+
+	/**
+	 * Pull Facebook Page insights and store them. Shared by the "Sync now"
+	 * button and the daily job.
+	 *
+	 * @return array|WP_Error Summary on success.
+	 */
+	public function sync_facebook_now() {
 		$resp = historification()->api->insights_facebook( 300 );
 		if ( is_wp_error( $resp ) ) {
 			$msg  = $resp->get_error_message();
@@ -505,9 +542,7 @@ class Historification_Insights {
 			if ( is_array( $data ) && ! empty( $data['details']['granted_scopes'] ) ) {
 				$msg .= ' [token scopes: ' . implode( ', ', array_map( 'sanitize_text_field', (array) $data['details']['granted_scopes'] ) ) . ']';
 			}
-			set_transient( 'historification_insights_import_' . get_current_user_id(), array( 'fb_error' => $msg ), 60 );
-			wp_safe_redirect( add_query_arg( 'hsf_fb_err', 1, $redirect ) );
-			exit;
+			return new WP_Error( $resp->get_error_code(), $msg, $data );
 		}
 
 		// Page-level follower count (account-level, not per-post).
@@ -534,10 +569,7 @@ class Historification_Insights {
 		}
 
 		update_option( 'historification_fb_synced_at', time(), false );
-		$summary = array( 'fb_synced' => $imported, 'matched' => $matched, 'unmatched' => $imported - $matched );
-		set_transient( 'historification_insights_import_' . get_current_user_id(), $summary, 60 );
-		wp_safe_redirect( add_query_arg( 'hsf_fb_synced', 1, $redirect ) );
-		exit;
+		return array( 'fb_synced' => $imported, 'matched' => $matched, 'unmatched' => $imported - $matched );
 	}
 
 	/**
@@ -554,11 +586,27 @@ class Historification_Insights {
 		// Land on the combined "All" view so the summed totals are visible.
 		$redirect = admin_url( 'admin.php?page=' . self::PAGE_SLUG );
 
-		$resp = historification()->api->insights_youtube( 300 );
-		if ( is_wp_error( $resp ) ) {
-			set_transient( 'historification_insights_import_' . get_current_user_id(), array( 'yt_error' => $resp->get_error_message() ), 60 );
+		$result = $this->sync_youtube_now();
+		if ( is_wp_error( $result ) ) {
+			set_transient( 'historification_insights_import_' . get_current_user_id(), array( 'yt_error' => $result->get_error_message() ), 60 );
 			wp_safe_redirect( add_query_arg( 'hsf_yt_err', 1, $redirect ) );
 			exit;
+		}
+		set_transient( 'historification_insights_import_' . get_current_user_id(), $result, 60 );
+		wp_safe_redirect( add_query_arg( 'hsf_yt_synced', 1, $redirect ) );
+		exit;
+	}
+
+	/**
+	 * Pull YouTube insights and store them. Shared by the "Sync now" button and
+	 * the daily job.
+	 *
+	 * @return array|WP_Error Summary on success.
+	 */
+	public function sync_youtube_now() {
+		$resp = historification()->api->insights_youtube( 300 );
+		if ( is_wp_error( $resp ) ) {
+			return $resp;
 		}
 
 		// Channel-level subscriber count (account-level, not per-video).
@@ -583,10 +631,7 @@ class Historification_Insights {
 		}
 
 		update_option( 'historification_yt_synced_at', time(), false );
-		$summary = array( 'yt_synced' => $imported, 'matched' => $matched, 'unmatched' => $imported - $matched );
-		set_transient( 'historification_insights_import_' . get_current_user_id(), $summary, 60 );
-		wp_safe_redirect( add_query_arg( 'hsf_yt_synced', 1, $redirect ) );
-		exit;
+		return array( 'yt_synced' => $imported, 'matched' => $matched, 'unmatched' => $imported - $matched );
 	}
 
 	/**
@@ -1288,5 +1333,95 @@ class Historification_Insights {
 	/** Pretty-print a number for the views (e.g. 12,300). */
 	public static function fmt( $n ) {
 		return number_format_i18n( (float) $n );
+	}
+	/**
+	 * Make sure the daily sync is registered exactly once. Uses Action Scheduler
+	 * when it is available (WooCommerce ships it) and falls back to wp-cron, the
+	 * same pattern as the publishing sweep in [[class-scheduler]].
+	 */
+	public function ensure_daily_sync_scheduled() {
+		if ( ! self::auto_sync_enabled() ) {
+			self::clear_daily_sync();
+			return;
+		}
+		if ( function_exists( 'as_schedule_recurring_action' ) && function_exists( 'as_next_scheduled_action' ) ) {
+			if ( false === as_next_scheduled_action( self::DAILY_ACTION ) ) {
+				as_schedule_recurring_action( time() + HOUR_IN_SECONDS, DAY_IN_SECONDS, self::DAILY_ACTION, array(), 'historification' );
+			}
+			return;
+		}
+		if ( ! wp_next_scheduled( self::DAILY_ACTION ) ) {
+			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', self::DAILY_ACTION );
+		}
+	}
+
+	/** Remove the daily sync (deactivation, or the setting switched off). */
+	public static function clear_daily_sync() {
+		$ts = wp_next_scheduled( self::DAILY_ACTION );
+		if ( $ts ) {
+			wp_unschedule_event( $ts, self::DAILY_ACTION );
+		}
+		if ( function_exists( 'as_unschedule_all_actions' ) ) {
+			as_unschedule_all_actions( self::DAILY_ACTION );
+		}
+	}
+
+	/** Whether the automatic daily sync is switched on (default: yes). */
+	public static function auto_sync_enabled() {
+		return '0' !== get_option( HISTORIFICATION_OPT_AUTO_INSIGHTS, '1' );
+	}
+
+	/**
+	 * The daily job: refresh every CONNECTED network, one after another.
+	 *
+	 * Networks that aren't connected are skipped rather than attempted, so a site
+	 * using only YouTube doesn't log a daily Instagram failure. Each network is
+	 * independent — one failing never stops the others. The outcome is stored so
+	 * the Insights page can show when the last automatic run happened and why it
+	 * failed, if it did.
+	 */
+	public function run_daily_sync() {
+		$api = historification()->api;
+		if ( ! $api || ! $api->is_configured() ) {
+			return;
+		}
+		$status = $api->oauth_status();
+		if ( is_wp_error( $status ) ) {
+			update_option( 'historification_auto_insights_last', array(
+				'at'     => time(),
+				'result' => array( 'error' => $status->get_error_message() ),
+			), false );
+			return;
+		}
+
+		$outcome = array();
+		$jobs    = array(
+			'instagram' => 'sync_instagram_now',
+			'facebook'  => 'sync_facebook_now',
+			'youtube'   => 'sync_youtube_now',
+		);
+		foreach ( $jobs as $platform => $method ) {
+			if ( empty( $status[ $platform ] ) ) {
+				$outcome[ $platform ] = 'not connected';
+				continue;
+			}
+			$res = $this->$method();
+			if ( is_wp_error( $res ) ) {
+				$outcome[ $platform ] = 'failed: ' . $res->get_error_message();
+				continue;
+			}
+			$synced = 0;
+			foreach ( array( 'ig_synced', 'fb_synced', 'yt_synced' ) as $k ) {
+				if ( isset( $res[ $k ] ) ) {
+					$synced = (int) $res[ $k ];
+				}
+			}
+			$outcome[ $platform ] = sprintf( '%d post(s), %d matched', $synced, isset( $res['matched'] ) ? (int) $res['matched'] : 0 );
+		}
+
+		update_option( 'historification_auto_insights_last', array(
+			'at'     => time(),
+			'result' => $outcome,
+		), false );
 	}
 }
