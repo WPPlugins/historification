@@ -967,8 +967,20 @@ class Historification_Generate {
 		Historification_Schedule::ensure_scheduled( $post_id );
 	}
 
-	/** A job stuck in flight longer than this is treated as failed (backend lost it). */
-	const JOB_MAX_AGE = 1200; // 20 minutes, in seconds.
+	/**
+	 * How long a job may go WITHOUT ITS PROGRESS MOVING before we treat it as
+	 * lost. Judged on movement, not age: a batch queues many jobs and the worker
+	 * renders them one at a time, so a job's age includes the time it spent
+	 * waiting its turn. Age alone condemned the back half of every large batch
+	 * while the backend went on to finish — and charge for — the work.
+	 */
+	const JOB_STALL_MAX = 3600; // 1 hour without moving, in seconds.
+
+	/** Absolute ceiling, so a genuinely lost job cannot jam the batch for ever. */
+	const JOB_MAX_AGE = 21600; // 6 hours, in seconds.
+
+	/** Consecutive failed status checks before a job is given up on. */
+	const JOB_MAX_MISSES = 10;
 
 	/**
 	 * Poll this post's in-flight carousel/video jobs and land any that finished.
@@ -990,18 +1002,37 @@ class Historification_Generate {
 				continue;
 			}
 			$component = ( 'narrated_video' === $kind ) ? 'video' : 'carousel';
-			$stale     = $this->job_is_stale( $jobs[ $kind ] );
-			$job       = $this->api->get_job( (string) $jobs[ $kind ]['job_id'] );
+			$marker    = $jobs[ $kind ];
+			// A longer read timeout than the default: this call is often the first
+			// to reach the backend after a quiet spell, so it may wait on a cold
+			// start. Losing it used to cost us a finished job.
+			$job = $this->api->get_job( (string) $marker['job_id'], array( 'timeout' => 45 ) );
+
 			if ( is_wp_error( $job ) ) {
-				// Backend blip — retry next tick, UNLESS the job has been hanging for
-				// too long (a lost job would otherwise jam the batch forever).
-				if ( $stale ) {
+				// We could not ASK. That says nothing about the job, so never fail it
+				// on this alone — only after many consecutive misses, and only once
+				// it is stale by the rules below.
+				$misses = (int) ( $marker['misses'] ?? 0 ) + 1;
+				$marker['misses'] = $misses;
+				$this->set_active_job( $post_id, $kind, $marker );
+				if ( $misses >= self::JOB_MAX_MISSES && $this->job_is_stale( $marker ) ) {
 					$this->set_active_job( $post_id, $kind, null );
 					$failed[ $kind ] = 'timeout';
-					Historification_CPT::log( $post_id, $component, __( 'Batch: timed out with no response, so it was stopped.', 'historification' ) );
+					Historification_CPT::log( $post_id, $component, __( 'Batch: the service could not be reached repeatedly, so it was stopped.', 'historification' ) );
 				}
 				continue;
 			}
+
+			// We reached the backend: forget earlier misses, and note any movement.
+			$progress = isset( $job['progress'] ) ? (float) $job['progress'] : 0.0;
+			$marker['misses'] = 0;
+			if ( ! isset( $marker['progress'] ) || (float) $marker['progress'] !== $progress ) {
+				$marker['progress'] = $progress;
+				$marker['moved_at'] = gmdate( 'Y-m-d H:i:s' );
+			}
+			$this->set_active_job( $post_id, $kind, $marker );
+			$stale = $this->job_is_stale( $marker );
+
 			$status = isset( $job['status'] ) ? $job['status'] : 'pending';
 			if ( 'succeeded' === $status ) {
 				$this->apply_result( $post_id, $kind, is_array( $job['result'] ?? null ) ? $job['result'] : array() );
@@ -1016,11 +1047,11 @@ class Historification_Generate {
 					isset( $job['error_code'] ) ? $job['error_code'] : 'unknown'
 				) );
 			} elseif ( $stale ) {
-				// Still 'pending'/'processing' after JOB_MAX_AGE — give up so the batch
-				// doesn't wait on it (and its slot) indefinitely.
+				// Still queued or rendering, and it has not moved in an hour (or has
+				// run for six). Give up so the batch does not wait on it for ever.
 				$this->set_active_job( $post_id, $kind, null );
 				$failed[ $kind ] = 'timeout';
-				Historification_CPT::log( $post_id, $component, __( 'Batch: timed out while still rendering, so it was stopped.', 'historification' ) );
+				Historification_CPT::log( $post_id, $component, __( 'Batch: stopped after a long spell with no progress.', 'historification' ) );
 			}
 		}
 		return $failed;
@@ -1038,7 +1069,18 @@ class Historification_Generate {
 			return false;
 		}
 		$started = strtotime( $job['started_at'] . ' UTC' );
-		return $started && ( time() - $started ) > self::JOB_MAX_AGE;
+		if ( ! $started ) {
+			return false;
+		}
+		// Hard ceiling: something is genuinely wrong.
+		if ( ( time() - $started ) > self::JOB_MAX_AGE ) {
+			return true;
+		}
+		// Otherwise judge it on movement. moved_at is stamped whenever the
+		// backend reports a different progress value; until then it is the
+		// moment the job was queued.
+		$moved = ! empty( $job['moved_at'] ) ? strtotime( $job['moved_at'] . ' UTC' ) : $started;
+		return $moved && ( time() - $moved ) > self::JOB_STALL_MAX;
 	}
 
 	/**

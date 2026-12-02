@@ -4,7 +4,7 @@ Tags: ai, social media, video, youtube, instagram
 Requires at least: 6.2
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 2.4.50
+Stable tag: 2.4.51
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -80,6 +80,10 @@ To produce and deliver your content, the backend in turn uses OpenAI (text, imag
 5. Go to Historification > Articles, generate your first ideas and create your content.
 
 == Changelog ==
+
+= 2.4.51 =
+* Fixed: when you built a lot of articles at once, the later ones were given up on as "took too long" while the service was still working on them normally. The finished carousel or video was then thrown away even though it had been produced and charged for. Progress is now what decides whether something is stuck, so a long queue is never mistaken for a failure.
+* Fixed: a single unanswered status check could also discard a finished job. It now takes repeated failures, and the check waits longer.
 
 = 2.4.50 =
 * New: every Historification screen now has an entry in WordPress's own Help tab (top right), listing the few guide articles that answer what is on that screen, plus a link to the assistant.

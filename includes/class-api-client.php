@@ -303,8 +303,15 @@ class Historification_Api_Client {
 		return $this->request( 'POST', '/v1/generate/narrated-video', $payload );
 	}
 
-	public function get_job( $job_id ) {
-		return $this->request( 'GET', '/v1/jobs/' . rawurlencode( $job_id ) );
+	/**
+	 * Status of one generation job.
+	 *
+	 * @param string $job_id Job id.
+	 * @param array  $args   Optional request args, e.g. a longer 'timeout'.
+	 * @return array|WP_Error
+	 */
+	public function get_job( $job_id, $args = array() ) {
+		return $this->request( 'GET', '/v1/jobs/' . rawurlencode( $job_id ), null, is_array( $args ) ? $args : array() );
 	}
 
 	public function cancel_job( $job_id ) {
